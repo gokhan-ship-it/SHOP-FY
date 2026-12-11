@@ -29,7 +29,7 @@
 <script type="application/json" id="kp-hediye-ayar">
   {
     "adet": {{ settings.hediye_adet | default: 2 | json }},
-    "indirim": {{ settings.hediye_indirim | default: 'Patch Free for 2 Sweatshirts' | strip | json }},
+    "indirim": {{ settings.hediye_indirim | default: "2 Sweatshirt Al, 4'lü Patch Seti Hediye" | strip | json }},
     "sweatshirtler": [{%- for p in hk_sw.products -%}{{ p.id }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],
     "sweatshirtUrl": {{ hk_sw.url | json }},
     "sweatshirtKoleksiyon": {{ hk_sw.handle | json }},

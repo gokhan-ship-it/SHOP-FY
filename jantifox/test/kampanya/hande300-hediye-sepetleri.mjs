@@ -50,7 +50,7 @@ const hesapla = (lines, codes) => s.evaluate(async ({ q, lines, codes }) => {
     satirlar: c.lines.nodes.map((l) => l.merchandise.product.title + ' ×' + l.quantity + ': ' + Number(l.merchandise.price.amount) + ' → ' + Number(l.cost.totalAmount.amount))
   };
 }, { q: SORGU, lines, codes });
-const ESLE = { hediye: /Patch Free for 2 Sweatshirts/, HANDE300: /^HANDE300$/, "3'lü": /3'lü/, Ekstra: /Ekstra %10/ };
+const ESLE = { hediye: /Patch Free for 2 Sweatshirts|2 Sweatshirt Al, 4'lü Patch Seti Hediye/, HANDE300: /^HANDE300$/, "3'lü": /3'lü/, Ekstra: /Ekstra %10/ };
 const sonuc = { zaman: new Date().toISOString(), sepetler: {} };
 let gecen = 0;
 for (const [ad, x] of Object.entries(SEPETLER)) {
