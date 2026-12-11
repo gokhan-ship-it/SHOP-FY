@@ -1,0 +1,54 @@
+{
+ "tarih": "2026-12-11",
+ "neden": "Kullanıcı: en büyük risk HANDE300'ün 'çalışmıyor' görünmesi. 'Patch Free for 2 Sweatshirts' hiçbir indirimle birleşmiyordu (HANDE300 girilince ya hediye set ya 300 TL); HANDE300 sipariş indirimleriyle birleşmediği için 5.000 TL üstü sepetlerde Ekstra %10 ile çakışıyordu.",
+ "plan": "Shopify Grow (Plus değil): bir sepet satırına tek ürün indirimi; özel indirim fonksiyonu yok.",
+ "once": {
+  "gid://shopify/DiscountAutomaticNode/1790501060894": {
+   "baslik": "Patch Free for 2 Sweatshirts",
+   "combinesWith": {
+    "productDiscounts": false,
+    "orderDiscounts": false,
+    "shippingDiscounts": false
+   },
+   "alim_urunleri": [
+    "Product/9723692548382 Bej Sweatshirt",
+    "Product/9726702223646 Mavi Sweatshirt",
+    "Product/9726704156958 Yeşil Sweatshirt",
+    "Product/9870236451102 Pembe Sweatshirt",
+    "Product/16029928292638 Sweatshirt Kombini"
+   ],
+   "alim_adet": 2,
+   "hediye": "Patch Setleri koleksiyonundan 1 ürün %100",
+   "siparis_basina": 1
+  },
+  "gid://shopify/DiscountCodeNode/1790500700446": {
+   "baslik": "HANDE300",
+   "combinesWith": {
+    "productDiscounts": true,
+    "orderDiscounts": false,
+    "shippingDiscounts": false
+   }
+  }
+ },
+ "sonra": {
+  "gid://shopify/DiscountAutomaticNode/1790501060894": {
+   "combinesWith": {
+    "productDiscounts": true,
+    "orderDiscounts": true,
+    "shippingDiscounts": true
+   },
+   "alim_urunlerine_eklenen": [
+    "Product/9870146830622 İndigo Sweatshirt"
+   ]
+  },
+  "gid://shopify/DiscountCodeNode/1790500700446": {
+   "combinesWith": {
+    "productDiscounts": true,
+    "orderDiscounts": true,
+    "shippingDiscounts": false
+   }
+  }
+ },
+ "sonuc": "Birleşme ayarı tek başına yetmedi. Shopify kuralı: 'Al X Kazan Y' indiriminde koşulu sağlayan ürünler (buradaki 2 sweatshirt) başka ürün indirimi alamaz. Sepette tam 2 sweatshirt + set varken HANDE300 düşecek satır bulamıyor ('uygulanmadı'). 3. sweatshirt ya da başka ana ürün (çanta vb.) varsa HANDE300 o satıra düşüyor ve hediye ile birlikte çalışıyor. Ayrıntı: hande300-hediye-sepetleri-20261211.json, test/kampanya/hande300-hediye-sepetleri.mjs",
+ "taslak_tema": "gid://shopify/OnlineStoreTheme/209473274142 'Taslak - 2 Sweatshirt Hediye Kampanyası' (yayındaki 208515203358'in kopyası, 2026-12-11)"
+}

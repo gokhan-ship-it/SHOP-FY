@@ -1,0 +1,243 @@
+{
+ "zaman": "2026-12-11T10:38:21.046Z",
+ "sepetler": {
+  "a) 2 sweatshirt + set + HANDE300": {
+   "ara": 3500,
+   "toplam": 3500,
+   "kodlar": [
+    "HANDE300 (uygulanmadı)"
+   ],
+   "indirimler": {
+    "Patch Free for 2 Sweatshirts ": 1500
+   },
+   "satirlar": [
+    "Football Lover Patch Seti ×1: 1500 → 0",
+    "Mavi Sweatshirt ×1: 1750 → 1750",
+    "Bej Sweatshirt ×1: 1750 → 1750"
+   ],
+   "beklenen_indirimler": [
+    "hediye",
+    "HANDE300"
+   ],
+   "olmamali": [],
+   "uyuyor": false
+  },
+  "b) 2 sweatshirt + set (kodsuz)": {
+   "ara": 3500,
+   "toplam": 3500,
+   "kodlar": [],
+   "indirimler": {
+    "Patch Free for 2 Sweatshirts ": 1500
+   },
+   "satirlar": [
+    "Football Lover Patch Seti ×1: 1500 → 0",
+    "Mavi Sweatshirt ×1: 1750 → 1750",
+    "Bej Sweatshirt ×1: 1750 → 1750"
+   ],
+   "beklenen_indirimler": [
+    "hediye"
+   ],
+   "olmamali": [],
+   "uyuyor": true
+  },
+  "c) İndigo + Bej + set + HANDE300": {
+   "ara": 3500,
+   "toplam": 3500,
+   "kodlar": [
+    "HANDE300 (uygulanmadı)"
+   ],
+   "indirimler": {
+    "Patch Free for 2 Sweatshirts ": 1500
+   },
+   "satirlar": [
+    "Football Lover Patch Seti ×1: 1500 → 0",
+    "Bej Sweatshirt ×1: 1750 → 1750",
+    "İndigo Sweatshirt ×1: 1750 → 1750"
+   ],
+   "beklenen_indirimler": [
+    "hediye",
+    "HANDE300"
+   ],
+   "olmamali": [],
+   "uyuyor": false
+  },
+  "d) 1 sweatshirt + set + HANDE300 (hediye yok)": {
+   "ara": 2950,
+   "toplam": 2950,
+   "kodlar": [
+    "HANDE300"
+   ],
+   "indirimler": {
+    "HANDE300": 300
+   },
+   "satirlar": [
+    "Football Lover Patch Seti ×1: 1500 → 1500",
+    "Bej Sweatshirt ×1: 1750 → 1450"
+   ],
+   "beklenen_indirimler": [
+    "HANDE300"
+   ],
+   "olmamali": [
+    "hediye"
+   ],
+   "uyuyor": true
+  },
+  "e) 2 sweatshirt + set + 3 tekli patch + HANDE300": {
+   "ara": 4700,
+   "toplam": 4700,
+   "kodlar": [
+    "HANDE300 (uygulanmadı)"
+   ],
+   "indirimler": {
+    " 3'lü  patche indirim ": 300,
+    "Patch Free for 2 Sweatshirts ": 1500
+   },
+   "satirlar": [
+    "Cool Alfabe Patch ×1: 500 → 400",
+    "Cool Alfabe Patch ×1: 500 → 400",
+    "Cool Alfabe Patch ×1: 500 → 400",
+    "Football Lover Patch Seti ×1: 1500 → 0",
+    "Mavi Sweatshirt ×1: 1750 → 1750",
+    "Bej Sweatshirt ×1: 1750 → 1750"
+   ],
+   "beklenen_indirimler": [
+    "hediye",
+    "HANDE300",
+    "3'lü"
+   ],
+   "olmamali": [],
+   "uyuyor": false
+  },
+  "f) 2 sweatshirt + tote + set + HANDE300 (5.000 TL üstü)": {
+   "ara": 6700,
+   "toplam": 6030,
+   "kodlar": [
+    "HANDE300"
+   ],
+   "indirimler": {
+    "Patch Free for 2 Sweatshirts ": 1500,
+    "HANDE300": 300,
+    "Ekstra %10 İndirim": 670
+   },
+   "satirlar": [
+    "Football Lover Patch Seti ×1: 1500 → 0",
+    "Kanvas Lacivert Tote Çanta ×1: 3500 → 3200",
+    "Mavi Sweatshirt ×1: 1750 → 1750",
+    "Bej Sweatshirt ×1: 1750 → 1750"
+   ],
+   "beklenen_indirimler": [
+    "hediye",
+    "HANDE300",
+    "Ekstra"
+   ],
+   "olmamali": [],
+   "uyuyor": true
+  },
+  "g) 2 sweatshirt + 2 set + HANDE300 (yalnız 1 set hediye)": {
+   "ara": 5000,
+   "toplam": 4500,
+   "kodlar": [
+    "HANDE300 (uygulanmadı)"
+   ],
+   "indirimler": {
+    "Patch Free for 2 Sweatshirts ": 1500,
+    "Ekstra %10 İndirim": 500
+   },
+   "satirlar": [
+    "Hearts Patch Seti ×1: 1500 → 0",
+    "Football Lover Patch Seti ×1: 1500 → 1500",
+    "Mavi Sweatshirt ×1: 1750 → 1750",
+    "Bej Sweatshirt ×1: 1750 → 1750"
+   ],
+   "beklenen_indirimler": [
+    "hediye",
+    "HANDE300"
+   ],
+   "olmamali": [],
+   "uyuyor": false
+  },
+  "h) yalnız tote + HANDE300": {
+   "ara": 3200,
+   "toplam": 3200,
+   "kodlar": [
+    "HANDE300"
+   ],
+   "indirimler": {
+    "HANDE300": 300
+   },
+   "satirlar": [
+    "Kanvas Lacivert Tote Çanta ×1: 3500 → 3200"
+   ],
+   "beklenen_indirimler": [
+    "HANDE300"
+   ],
+   "olmamali": [],
+   "uyuyor": true
+  },
+  "i) yalnız patchler + HANDE300 (patch hariç → uygulanmamalı)": {
+   "ara": 900,
+   "toplam": 900,
+   "kodlar": [
+    "HANDE300 (uygulanmadı)"
+   ],
+   "indirimler": {
+    "2li patche indirim ": 100
+   },
+   "satirlar": [
+    "Cool Alfabe Patch ×1: 500 → 450",
+    "Futbol Topu Patch ×1: 500 → 450"
+   ],
+   "beklenen_indirimler": [],
+   "olmamali": [
+    "HANDE300"
+   ],
+   "uyuyor": true
+  },
+  "k) 3 sweatshirt + set + HANDE300 (3. sweatshirt kilitli değil)": {
+   "ara": 4950,
+   "toplam": 4950,
+   "kodlar": [
+    "HANDE300"
+   ],
+   "indirimler": {
+    "Patch Free for 2 Sweatshirts ": 1500,
+    "HANDE300": 300
+   },
+   "satirlar": [
+    "Football Lover Patch Seti ×1: 1500 → 0",
+    "İndigo Sweatshirt ×1: 1750 → 1750",
+    "Mavi Sweatshirt ×1: 1750 → 1750",
+    "Bej Sweatshirt ×1: 1750 → 1450"
+   ],
+   "beklenen_indirimler": [
+    "hediye",
+    "HANDE300"
+   ],
+   "olmamali": [],
+   "uyuyor": true
+  },
+  "j) 2 sweatshirt + set + HANDE300 + FIRSTORDER": {
+   "ara": 3500,
+   "toplam": 3150,
+   "kodlar": [
+    "HANDE300 (uygulanmadı)",
+    "FIRSTORDER"
+   ],
+   "indirimler": {
+    "Patch Free for 2 Sweatshirts ": 1500,
+    "FIRSTORDER": 350
+   },
+   "satirlar": [
+    "Football Lover Patch Seti ×1: 1500 → 0",
+    "Mavi Sweatshirt ×1: 1750 → 1750",
+    "Bej Sweatshirt ×1: 1750 → 1750"
+   ],
+   "beklenen_indirimler": [
+    "hediye",
+    "HANDE300"
+   ],
+   "olmamali": [],
+   "uyuyor": false
+  }
+ }
+}
