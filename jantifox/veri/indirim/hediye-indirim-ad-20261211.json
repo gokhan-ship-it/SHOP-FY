@@ -1,0 +1,14 @@
+{
+  "tarih": "2026-12-11",
+  "islem": "discountAutomaticBxgyUpdate (yalnız başlık)",
+  "neden": "Kullanıcı: \"evet indirim adını türkçeye çevir\". Başlık müşteriye sepette ve ödemede görünür.",
+  "indirim": "gid://shopify/DiscountAutomaticNode/1790501060894",
+  "once": { "baslik": "Patch Free for 2 Sweatshirts " },
+  "sonra": { "baslik": "2 Sweatshirt Al, 4'lü Patch Seti Hediye" },
+  "degismeyen": { "durum": "ACTIVE", "baslangic": "2026-12-11T09:15:12Z", "bitis": null, "birlesme": { "siparis": true, "urun": true, "kargo": true }, "kosul_ve_hediye": "değişmedi" },
+  "tema": {
+    "taslak_209473274142": "config/settings_schema.json hediye_indirim varsayılanı (f70685af… → 4672d7dd…) ve snippets/kisisel-hediye.liquid varsayılanı (fda6f890… → eb519cef…) yeni başlığa çekildi; ayar settings_data.json'da kayıtlı değildi, varsayılan kullanılıyor",
+    "yayindaki_208515203358": "başlığa bağlı kod yok (kisisel-hediye yok); yalnız sepette görünen indirim adı değişir"
+  },
+  "dogrulama": "Gerçek sepet (curl, sipariş yok): Bej + Mavi Sweatshirt + Winter Vibes Patch Seti → set satırında \"2 Sweatshirt Al, 4'lü Patch Seti Hediye\" −1.200 TL, 4.700 → 3.500; taslak temanın ayarı aynı ad, hediye tanındı; sepet temizlendi"
+}
