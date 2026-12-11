@@ -8,7 +8,10 @@
  *     2 sweatshirt varken  → "2 sweatshirt aldın: bir patch seti hediye!" + [Hediyeni seç]
  *     hediye uygulanınca   → "Hediye patch setin sepette ✓"
  * - Hediye seçim penceresi: hazır patch setleri ya da "Kendi 4'lü Patch Setin" (4 patch'i müşteri seçer; seçilenler
- *   sipariş satırına "Patch 1..4" olarak yazılır, atölye oradan görür).
+ *   sipariş satırına "Patch 1..4" olarak yazılır, atölye oradan görür). Kendi setinde üç tür: Desenler (tek varyantlı
+ *   patch'ler), Harfler (Cool Alfabe, Piramit Alfabe varyantları) ve Rakamlar (Janti Rakam varyantları). Harf ve rakam
+ *   aynısından birden çok kez seçilebilir (isim, numara); seçilenler alttaki 4 kutucukta sırasıyla durur, kutucuğa
+ *   dokununca çıkar.
  * - Hediyeyi Shopify'daki otomatik indirim verir; uygulanıp uygulanmadığı sepetteki indirim satırından okunur
  *   (indirimin adı tema ayarında). Sepette hazır set varken hediye uygulanmıyorsa (indirim kapalı) uyarı gösterilmez.
  * - Tasarım aracı kampanya satırını window.KisiselHediye.editorSatiri() ile alır.
@@ -193,6 +196,25 @@
     if (!src) return '';
     return src + (src.indexOf('?') === -1 ? '?' : '&') + 'width=' + en;
   }
+  function patchAdi(baslik) {
+    return String(baslik || '').replace(/\s*patch\s*$/i, '').replace(/\s+/g, ' ').trim();
+  }
+  function varyantGorseli(p, v) {
+    if (v.featured_image && v.featured_image.src) return v.featured_image.src;
+    var g = (p.images || []).filter(function (x) { return (x.variant_ids || []).indexOf(v.id) !== -1; })[0] || (p.images || [])[0];
+    return g ? g.src : '';
+  }
+  // Çok varyantlı hediye patch'i: seçenek adı ya da etiketinden harf / rakam (Cool Alfabe, Piramit Alfabe, Janti Rakam).
+  // Başka türlü çok varyantlı ürün listeye girmez.
+  function patchTuru(p) {
+    var se = ((p.options || [])[0] || {});
+    var ad = typeof se === 'string' ? se : String(se.name || '');
+    var etiket = (p.tags || []).join(' ');
+    if (/rakam/i.test(ad) || /rakam/i.test(etiket)) return 'rakam';
+    if (/harf|alfabe/i.test(ad) || /alfabe/i.test(etiket)) return 'harf';
+    return '';
+  }
+  var katalog = {};
   function veriGetir() {
     if (veri) return veri;
     veri = Promise.all([urunleriGetir(A.setKoleksiyon), urunleriGetir(A.patchKoleksiyon)]).then(function (s) {
@@ -202,13 +224,35 @@
         var v = p.variants[0];
         return { varyant: v.id, ad: p.title.replace(/\s+/g, ' ').trim(), fiyat: Math.round(Number(v.price) * 100), gorsel: p.images && p.images[0] ? p.images[0].src : '' };
       });
-      var patchler = s[1].filter(function (p) {
-        return (p.tags || []).indexOf(A.patchEtiket) !== -1 && p.variants && p.variants.length === 1 && p.variants[0].available;
-      }).map(function (p) {
-        var v = p.variants[0];
-        return { varyant: v.id, ad: p.title.replace(/\s*patch\s*$/i, '').replace(/\s+/g, ' ').trim(), gorsel: p.images && p.images[0] ? p.images[0].src : '' };
+      // Desenler: tek varyantlı patch'ler (bir kez seçilir). Harf / rakam: her varyant ayrı kutu, aynısı birden çok kez seçilebilir
+      var patchler = [];
+      var harfler = [];
+      var rakamlar = [];
+      s[1].forEach(function (p) {
+        if ((p.tags || []).indexOf(A.patchEtiket) === -1 || !p.variants || !p.variants.length) return;
+        if (p.variants.length === 1) {
+          if (!p.variants[0].available) return;
+          var d = { varyant: String(p.variants[0].id), ad: patchAdi(p.title), gorsel: p.images && p.images[0] ? p.images[0].src : '', tekrar: false };
+          katalog[d.varyant] = d;
+          patchler.push(d);
+          return;
+        }
+        var tur = patchTuru(p);
+        if (!tur) return;
+        var urunAd = patchAdi(p.title);
+        var kalemler = p.variants.filter(function (v) { return v.available; }).map(function (v) {
+          var vt = String(v.title || '').replace(/\s+/g, ' ').trim();
+          var m = vt.match(/^(.*\S)\s+(\S)$/); // "Mavi A" → renk "Mavi", harf "A"
+          var k = { varyant: String(v.id), ad: urunAd + ' – ' + vt, isaret: m ? m[2] : vt, renk: m ? m[1] : '', gorsel: varyantGorseli(p, v), tekrar: true };
+          katalog[k.varyant] = k;
+          return k;
+        });
+        if (!kalemler.length) return;
+        (tur === 'harf' ? harfler : rakamlar).push({ baslik: urunAd, renkli: kalemler.some(function (k) { return !!k.renk; }), kalemler: kalemler });
       });
-      return { setler: setler, patchler: patchler };
+      // Düz A–Z alfabe önce, renkli alfabe sonra
+      harfler.sort(function (a, b) { return (a.renkli ? 1 : 0) - (b.renkli ? 1 : 0); });
+      return { setler: setler, patchler: patchler, harfler: harfler, rakamlar: rakamlar };
     }).catch(function (e) {
       veri = null;
       throw e;
@@ -217,8 +261,9 @@
   }
 
   var pencere = null;
-  var secili = [];
+  var secili = []; // varyant kimlikleri, seçim sırasıyla (harf / rakam tekrar edebilir)
   var sekme = 'set';
+  var tur = 'desen';
   var oncekiOdak = null;
 
   function pencereKur() {
@@ -230,14 +275,16 @@
       '<div class="kp-hediye-secim__karartma" data-kp-hediye-kapat></div>' +
       '<div class="kp-hediye-secim__kutu" role="dialog" aria-modal="true" aria-labelledby="kp-hediye-baslik" tabindex="-1">' +
       '<div class="kp-hediye-secim__ust"><div><h2 class="kp-hediye-secim__baslik" id="kp-hediye-baslik">Hediye patch setini seç</h2>' +
-      '<p class="kp-hediye-secim__alt">Hazır bir set ya da kendi seçeceğin 4 patch, ' + ADET + ' sweatshirt\'le hediye.</p></div>' +
+      '<p class="kp-hediye-secim__alt">Hazır bir set ya da kendi seçeceğin 4 patch (desen, harf, rakam), ' + ADET + ' sweatshirt\'le hediye.</p></div>' +
       '<button type="button" class="kp-hediye-secim__kapat" aria-label="Kapat" data-kp-hediye-kapat>×</button></div>' +
       '<div class="kp-hediye-secim__sekmeler" role="tablist">' +
       '<button type="button" class="kp-hediye-secim__sekme" role="tab" data-kp-hediye-sekme="set">Hazır setler</button>' +
       '<button type="button" class="kp-hediye-secim__sekme" role="tab" data-kp-hediye-sekme="kendi"' + (A.kendiSet ? '' : ' hidden') + '>4 patch\'ini seç</button></div>' +
       '<p class="kp-hediye-secim__hata" role="alert" data-kp-hediye-hata></p>' +
       '<div class="kp-hediye-secim__icerik" data-kp-hediye-icerik></div>' +
-      '<div class="kp-hediye-secim__alt-cubuk" data-kp-hediye-cubuk hidden><span class="kp-hediye-secim__sayac" data-kp-hediye-sayac></span>' +
+      '<div class="kp-hediye-secim__alt-cubuk" data-kp-hediye-cubuk hidden>' +
+      '<ol class="kp-hediye-tepsi" aria-label="Setindeki patch\'ler" data-kp-hediye-tepsi></ol>' +
+      '<span class="kp-hediye-secim__sayac" aria-live="polite" data-kp-hediye-sayac></span>' +
       '<button type="button" class="kp-hediye-secim__ekle" data-kp-hediye-ekle disabled>Setimi sepete ekle</button></div>' +
       '</div>';
     document.body.appendChild(pencere);
@@ -250,6 +297,10 @@
       if (kart) return setEkle(kart);
       var pk = t.closest('[data-kp-hediye-patch]');
       if (pk) return patchSec(pk);
+      var tr = t.closest('[data-kp-hediye-tur]');
+      if (tr) return turSec(tr.getAttribute('data-kp-hediye-tur'), true);
+      var cik = t.closest('[data-kp-hediye-cikar]');
+      if (cik) return patchCikar(parseInt(cik.getAttribute('data-kp-hediye-cikar'), 10));
       if (t.closest('[data-kp-hediye-ekle]')) return kendiSetEkle();
     });
     odakTuzagi(pencere, pencereKapat);
@@ -265,6 +316,7 @@
     pencereKur();
     oncekiOdak = document.activeElement;
     secili = [];
+    tur = 'desen';
     hata('');
     pencere.hidden = false;
     document.documentElement.classList.add('kp-hediye-acik');
@@ -300,13 +352,8 @@
           }).join('') + '</ul>'
           : '<p class="kp-hediye-secim__durum">Şu an stokta hazır set yok.</p>';
       } else {
-        icerik.innerHTML = '<ul class="kp-hediye-secim__izgara">' + v.patchler.map(function (p) {
-          var i = secili.indexOf(String(p.varyant));
-          return '<li><button type="button" class="kp-hediye-kart" aria-pressed="' + (i !== -1) + '" data-kp-hediye-patch="' + p.varyant + '" data-ad="' + kacis(p.ad) + '">' +
-            '<span class="kp-hediye-kart__sira" aria-hidden="true">' + (i !== -1 ? i + 1 : '') + '</span>' +
-            (p.gorsel ? '<img src="' + kacis(kucukGorsel(p.gorsel, 300)) + '" alt="" loading="lazy" width="300" height="300">' : '') +
-            '<span class="kp-hediye-kart__ad">' + kacis(p.ad) + '</span></button></li>';
-        }).join('') + '</ul>';
+        icerik.innerHTML = kendiHtml(v);
+        turSec(tur, false);
         sayacCiz();
       }
     }).catch(function () {
@@ -314,25 +361,106 @@
     });
   }
 
+  /* "4 patch'ini seç": Desenler | Harfler | Rakamlar; seçilenler alttaki 4 kutucukta, seçim sırasıyla */
+
+  var TURLER = [
+    { ad: 'desen', etiket: 'Desenler', ipucu: '' },
+    { ad: 'harf', etiket: 'Harfler', ipucu: 'İsmini ya da baş harflerini oluştur: aynı harfi birden çok kez seçebilirsin. Sıra, alttaki kutucuklardaki gibi olur; çıkarmak için kutucuğa dokun.' },
+    { ad: 'rakam', etiket: 'Rakamlar', ipucu: 'Forma numarası, doğum yılı…: aynı rakamı birden çok kez seçebilirsin. Çıkarmak için alttaki kutucuğa dokun.' }
+  ];
+
+  function kartHtml(k, harf) {
+    var gorsel = k.gorsel ? '<img src="' + kacis(kucukGorsel(k.gorsel, harf ? 160 : 300)) + '" alt="" loading="lazy" width="' + (harf ? 160 : 300) + '" height="' + (harf ? 160 : 300) + '">' : '';
+    return '<li><button type="button" class="kp-hediye-kart' + (harf ? ' kp-hediye-kart--harf' : '') + '" aria-pressed="false" data-kp-hediye-patch="' + kacis(k.varyant) + '" data-ad="' + kacis(k.ad) + '"' +
+      (k.tekrar ? ' data-kp-tekrar aria-label="' + kacis(k.ad) + '"' : '') + '>' +
+      '<span class="kp-hediye-kart__sira" aria-hidden="true"></span>' + gorsel +
+      (harf
+        ? '<span class="kp-hediye-kart__harf" aria-hidden="true">' + kacis(k.isaret) + (k.renk ? '<small>' + kacis(k.renk) + '</small>' : '') + '</span>'
+        : '<span class="kp-hediye-kart__ad">' + kacis(k.ad) + '</span>') +
+      '</button></li>';
+  }
+
+  function kendiHtml(v) {
+    var listeler = { desen: v.patchler, harf: v.harfler, rakam: v.rakamlar };
+    var olanlar = TURLER.filter(function (t) { return listeler[t.ad] && listeler[t.ad].length; });
+    if (!olanlar.some(function (t) { return t.ad === tur; })) tur = olanlar.length ? olanlar[0].ad : 'desen';
+    var dugmeler = olanlar.length > 1
+      ? '<div class="kp-hediye-turler" role="group" aria-label="Patch türü">' + olanlar.map(function (t) {
+        return '<button type="button" class="kp-hediye-tur" aria-pressed="false" data-kp-hediye-tur="' + t.ad + '">' + t.etiket + '</button>';
+      }).join('') + '</div>'
+      : '';
+    var paneller = olanlar.map(function (t) {
+      var ic = t.ad === 'desen'
+        ? '<ul class="kp-hediye-secim__izgara">' + v.patchler.map(function (k) { return kartHtml(k, false); }).join('') + '</ul>'
+        : (t.ipucu ? '<p class="kp-hediye-ipucu">' + kacis(t.ipucu) + '</p>' : '') + listeler[t.ad].map(function (g) {
+          return '<h3 class="kp-hediye-grup">' + kacis(g.baslik) + (g.renkli ? '<span>renkli</span>' : '') + '</h3>' +
+            '<ul class="kp-hediye-secim__izgara kp-hediye-secim__izgara--harf">' + g.kalemler.map(function (k) { return kartHtml(k, true); }).join('') + '</ul>';
+        }).join('');
+      return '<div class="kp-hediye-panel" data-kp-hediye-panel="' + t.ad + '" hidden>' + ic + '</div>';
+    }).join('');
+    return paneller ? dugmeler + paneller : '<p class="kp-hediye-secim__durum">Şu an stokta patch yok.</p>';
+  }
+
+  function turSec(ad, kaydir) {
+    if (!pencere) return;
+    var panel = pencere.querySelector('[data-kp-hediye-panel="' + ad + '"]');
+    if (!panel) return;
+    tur = ad;
+    pencere.querySelectorAll('[data-kp-hediye-tur]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-kp-hediye-tur') === ad ? 'true' : 'false');
+    });
+    pencere.querySelectorAll('[data-kp-hediye-panel]').forEach(function (p) { p.hidden = p !== panel; });
+    if (kaydir) pencere.querySelector('[data-kp-hediye-icerik]').scrollTop = 0;
+  }
+
+  function tepsiCiz() {
+    var t = pencere.querySelector('[data-kp-hediye-tepsi]');
+    var html = '';
+    for (var i = 0; i < 4; i++) {
+      var id = secili[i];
+      var k = id ? katalog[id] || { ad: id, gorsel: '' } : null;
+      html += k
+        ? '<li><button type="button" class="kp-hediye-tepsi__goz" data-kp-hediye-cikar="' + i + '" aria-label="' + (i + 1) + '. patch: ' + kacis(k.ad) + ' (çıkar)">' +
+          (k.gorsel ? '<img src="' + kacis(kucukGorsel(k.gorsel, 120)) + '" alt="" width="120" height="120">' : '<span>' + kacis(k.isaret || String(k.ad).charAt(0)) + '</span>') +
+          '<span class="kp-hediye-tepsi__x" aria-hidden="true">×</span></button></li>'
+        : '<li><span class="kp-hediye-tepsi__goz kp-hediye-tepsi__goz--bos" aria-hidden="true">' + (i + 1) + '</span></li>';
+    }
+    t.innerHTML = html;
+  }
+
   function sayacCiz() {
     var n = secili.length;
     pencere.querySelector('[data-kp-hediye-sayac]').textContent = n + ' / 4 patch seçildi';
     pencere.querySelector('[data-kp-hediye-ekle]').disabled = n !== 4;
     pencere.querySelectorAll('[data-kp-hediye-patch]').forEach(function (b) {
-      var i = secili.indexOf(b.getAttribute('data-kp-hediye-patch'));
-      b.setAttribute('aria-pressed', i !== -1 ? 'true' : 'false');
-      b.querySelector('.kp-hediye-kart__sira').textContent = i !== -1 ? i + 1 : '';
+      var id = b.getAttribute('data-kp-hediye-patch');
+      var sira = [];
+      secili.forEach(function (x, i) { if (x === id) sira.push(i + 1); });
+      b.setAttribute('aria-pressed', sira.length ? 'true' : 'false');
+      b.querySelector('.kp-hediye-kart__sira').textContent = sira.length > 1 ? '×' + sira.length : sira.length ? sira[0] : '';
     });
+    tepsiCiz();
   }
 
   function patchSec(b) {
     var id = b.getAttribute('data-kp-hediye-patch');
     var i = secili.indexOf(id);
-    if (i !== -1) secili.splice(i, 1);
+    // Desen ikinci dokunuşta çıkar; harf / rakam her dokunuşta bir tane daha eklenir (çıkarmak alttaki kutucuktan)
+    if (i !== -1 && !b.hasAttribute('data-kp-tekrar')) secili.splice(i, 1);
     else if (secili.length < 4) secili.push(id);
-    else return hata('En fazla 4 patch seçebilirsin; değiştirmek için birini kaldır.');
+    else return hata('En fazla 4 patch seçebilirsin; değiştirmek için alttaki kutucuklardan birini kaldır.');
     hata('');
     sayacCiz();
+  }
+
+  function patchCikar(i) {
+    if (!(i >= 0 && i < secili.length)) return;
+    secili.splice(i, 1);
+    hata('');
+    sayacCiz();
+    // Klavyeyle çıkarınca odak kaybolmasın: aynı sıradaki (ya da son) kutucuğa, hiç kalmadıysa pencereye
+    var hedef = pencere.querySelector('[data-kp-hediye-cikar="' + Math.min(i, secili.length - 1) + '"]') || pencere.querySelector('.kp-hediye-secim__kutu');
+    try { hedef.focus({ preventScroll: true }); } catch (e) { /* yoksay */ }
   }
 
   var ekleniyor = false;
@@ -375,8 +503,9 @@
     var ozellik = {};
     var adlar = [];
     secili.forEach(function (id, i) {
-      var b = pencere.querySelector('[data-kp-hediye-patch="' + id + '"]');
-      var ad = b ? b.getAttribute('data-ad') : id;
+      var k = katalog[id];
+      var b = k ? null : pencere.querySelector('[data-kp-hediye-patch="' + id + '"]');
+      var ad = k ? k.ad : b ? b.getAttribute('data-ad') : id;
       adlar.push(ad);
       ozellik['Patch ' + (i + 1)] = ad;
     });
