@@ -1,0 +1,89 @@
+{%- comment -%}
+  "2 sweatshirt alana patch seti hediye" kampanyası: sepet çekmecesinde / sepet sayfasında uyarı ve hediye seçim
+  penceresi (hazır patch seti ya da "Kendi 4'lü Patch Setin": 4 patch'i müşteri seçer). Hediyeyi Shopify'daki otomatik
+  "Al X Kazan Y" indirimi verir; bu dosya yalnızca müşteriyi yönlendirir. Tasarım aracı kampanya satırını
+  window.KisiselHediye'den okur. snippets/kisisel-sepet.liquid içinden render edilir.
+  Tema ayarları → Hediye patch kampanyası.
+{%- endcomment -%}
+{%- liquid
+  assign hk_sw = settings.hediye_sweatshirtler
+  if hk_sw == blank
+    assign hk_sw = collections['tum-urunler-sweatshirt-haric-copy']
+  endif
+  assign hk_set = settings.hediye_setler
+  if hk_set == blank
+    assign hk_set = collections['patch-setleri']
+  endif
+  assign hk_patch = settings.hediye_patchler
+  if hk_patch == blank
+    assign hk_patch = collections['janti-patchler']
+  endif
+  assign hk_kendi = settings.hediye_kendi_set
+  if hk_kendi == blank
+    assign hk_kendi = all_products['kendi-4lu-patch-setin']
+  endif
+-%}
+{%- if settings.hediye_aktif and hk_sw != blank and hk_set != blank -%}
+<script type="application/json" id="kp-hediye-ayar">
+  {
+    "adet": {{ settings.hediye_adet | default: 2 | json }},
+    "indirim": {{ settings.hediye_indirim | default: 'Patch Free for 2 Sweatshirts' | strip | json }},
+    "sweatshirtler": [{%- for p in hk_sw.products -%}{{ p.id }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],
+    "sweatshirtUrl": {{ hk_sw.url | json }},
+    "setler": [{%- for p in hk_set.products -%}{{ p.id }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],
+    "setKoleksiyon": {{ hk_set.handle | json }},
+    "patchKoleksiyon": {{ hk_patch.handle | json }},
+    "patchEtiket": "giftpatch",
+    "kendiSet": {%- if hk_kendi != blank and hk_kendi.selected_or_first_available_variant -%}{ "urun": {{ hk_kendi.id }}, "varyant": {{ hk_kendi.selected_or_first_available_variant.id }}, "fiyat": {{ hk_kendi.selected_or_first_available_variant.price }}, "gorsel": {{ hk_kendi.featured_image | image_url: width: 400 | json }} }{%- else -%}null{%- endif -%},
+    "metin": {
+      "az": {{ settings.hediye_metin_az | default: '{kalan} sweatshirt daha ekle, bir patch seti hediye!' | json }},
+      "hazir": {{ settings.hediye_metin_hazir | default: '{adet} sweatshirt aldın: bir patch seti hediye!' | json }},
+      "tamam": {{ settings.hediye_metin_tamam | default: 'Hediye patch setin sepette ✓' | json }}
+    }
+  }
+</script>
+<style>
+  .kp-hediye-serit { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fff4e5; color: #3d2a12; font-size: 13px; line-height: 1.35; }
+  .kp-hediye-serit--tamam { background: #eaf6ec; color: #1d4d27; }
+  .kp-hediye-serit__ikon { flex: none; font-size: 20px; line-height: 1; }
+  .kp-hediye-serit__metin { flex: 1; font-weight: 600; }
+  .kp-hediye-serit__metin a { color: inherit; text-decoration: underline; font-weight: 500; }
+  .kp-hediye-serit__buton { flex: none; padding: 8px 14px; border: 0; border-radius: 999px; background: #111; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .cart-drawer .kp-hediye-serit { margin: 0 0 12px; }
+  html.kp-hediye-acik, html.kp-hediye-acik body { overflow: hidden; }
+  .kp-hediye-secim { position: fixed; inset: 0; z-index: 2147482500; display: flex; align-items: flex-end; justify-content: center; font-size: 14px; color: #111; }
+  .kp-hediye-secim[hidden] { display: none; }
+  .kp-hediye-secim__karartma { position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
+  .kp-hediye-secim__kutu { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 760px; max-height: 92vh; max-height: 92dvh; border-radius: 16px 16px 0 0; background: #fff; box-shadow: 0 -8px 30px rgba(0, 0, 0, .2); }
+  @media (min-width: 750px) { .kp-hediye-secim { align-items: center; padding: 24px; } .kp-hediye-secim__kutu { border-radius: 16px; max-height: calc(100vh - 48px); } }
+  .kp-hediye-secim__ust { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 10px; }
+  .kp-hediye-secim__baslik { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; }
+  .kp-hediye-secim__alt { margin: 2px 0 0; color: #5c5c5c; font-size: 13px; }
+  .kp-hediye-secim__kapat { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #f2f2f2; color: #111; font-size: 22px; line-height: 1; cursor: pointer; }
+  .kp-hediye-secim__sekmeler { display: flex; gap: 6px; padding: 0 16px 10px; }
+  .kp-hediye-secim__sekme { flex: 1; padding: 10px 8px; border: 1.5px solid #d9d9d9; border-radius: 10px; background: #fff; color: #111; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .kp-hediye-secim__sekme[aria-selected="true"] { border-color: #111; background: #111; color: #fff; }
+  .kp-hediye-secim__icerik { flex: 1; min-height: 160px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 16px; }
+  .kp-hediye-secim__izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .kp-hediye-kart { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 6px; border: 1.5px solid #e5e5e5; border-radius: 12px; background: #fff; color: #111; font: inherit; text-align: center; cursor: pointer; }
+  .kp-hediye-kart:hover { border-color: #999; }
+  .kp-hediye-kart[aria-pressed="true"] { border-color: #111; box-shadow: 0 0 0 1px #111; }
+  .kp-hediye-kart img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: #f6f4f1; }
+  .kp-hediye-kart__ad { font-size: 12px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+  .kp-hediye-kart__fiyat { font-size: 11px; color: #5c5c5c; }
+  .kp-hediye-kart__fiyat s { margin-right: 4px; }
+  .kp-hediye-kart__fiyat b { color: #b3141b; }
+  .kp-hediye-kart__sira { position: absolute; top: 4px; right: 4px; display: none; width: 22px; height: 22px; border-radius: 50%; background: #111; color: #fff; font-size: 12px; font-weight: 700; line-height: 22px; }
+  .kp-hediye-kart[aria-pressed="true"] .kp-hediye-kart__sira { display: block; }
+  .kp-hediye-secim__alt-cubuk { display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #eee; }
+  .kp-hediye-secim__sayac { flex: 1; font-weight: 600; font-size: 13px; }
+  .kp-hediye-secim__ekle { flex: none; padding: 12px 18px; border: 0; border-radius: 999px; background: #111; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .kp-hediye-secim__ekle:disabled { opacity: .4; cursor: default; }
+  .kp-hediye-secim__durum { padding: 24px 0; color: #5c5c5c; text-align: center; }
+  .kp-hediye-secim__hata { margin: 0 16px 10px; padding: 8px 10px; border-radius: 8px; background: #fdeceb; color: #8a1c14; font-size: 13px; }
+  .kp-hediye-secim__hata:empty { display: none; }
+  .kp-hediye-secim button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  .kp-hediye-satir .kp-kampanya-satir > span:first-child { font-weight: 600; }
+</style>
+<script src="{{ 'kisisel-hediye.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}

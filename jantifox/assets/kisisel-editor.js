@@ -6947,7 +6947,7 @@
     // Üstte: "370 TL indirim kazandın" (bu tasarıma düşen; alt çubuktaki indirim etiketiyle aynı)
     this.el.querySelector('[data-kp-serit-sol]').textContent = d.sag ? nokta(d.sol) : d.sol;
     var liste = this.el.querySelector('[data-kp-kpanel-liste]');
-    var html = this.kombinKampanyaSatiri() + kampanyaSatirlari(k);
+    var html = this.kombinKampanyaSatiri() + this.hediyeKampanyaSatiri() + kampanyaSatirlari(k);
     if (liste.innerHTML !== html) liste.innerHTML = html;
     liste.hidden = !html;
     var sag = this.el.querySelector('[data-kp-serit-sag]');
@@ -6987,7 +6987,7 @@
     var duraklar = this.el.querySelector('[data-kp-kkart-duraklar]');
     if (duraklar.innerHTML !== dhtml) duraklar.innerHTML = dhtml;
     var liste = this.el.querySelector('[data-kp-kkart-liste]');
-    var lhtml = this.kombinKampanyaSatiri() + kampanyaSatirlari(k);
+    var lhtml = this.kombinKampanyaSatiri() + this.hediyeKampanyaSatiri() + kampanyaSatirlari(k);
     if (liste.innerHTML !== lhtml) liste.innerHTML = lhtml;
     liste.hidden = !lhtml;
     var hedef = this.el.querySelector('[data-kp-kkart-hedef]');
@@ -8901,6 +8901,18 @@
     }
     return fiyat + '<li class="kp-kombin-satir kp-kombin-satir--bekliyor"><span class="kp-kampanya-satir"><span>Sweatshirt kombini: ' +
       (n ? (k.dahil - n) + ' patch daha seç' : 'patch seti ya da ' + k.dahil + ' patch seç') + ', Tshirt hediye</span></span></li>';
+  };
+  // "2 sweatshirt alana patch seti hediye" (kisisel-hediye.js): tasarlanan ürün kampanyadaki bir sweatshirt ise kampanya
+  // listesinin başında tek satır. Sepet durumu sonradan gelirse liste bir kez yenilenir.
+  Editor.prototype.hediyeKampanyaSatiri = function () {
+    var H = window.KisiselHediye;
+    var kok = this.kok();
+    if (!H || !kok || kok.kombin || !kok.m || !kok.m.urun || !H.sweatshirtMi(kok.m.urun.id)) return '';
+    if (!kok.hediyeDinleniyor) {
+      kok.hediyeDinleniyor = true;
+      H.dinle(function () { try { kok.seritCiz(); } catch (e) { /* yoksay */ } });
+    }
+    return H.editorSatiri();
   };
   Editor.prototype.kombinHediyeTutari = function () {
     if (!this.kombin || kombinPatchSayisi(this.durum && this.durum.parcalar) < this.kombin.dahil) return 0;

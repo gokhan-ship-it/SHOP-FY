@@ -43,3 +43,4 @@
 </style>
 <script>window.KisiselKombinAyar = { dahil: {{ settings.kombin_patch | default: 4 | json }} };</script>
 <script src="{{ 'kisisel-sepet.js' | asset_url }}" defer="defer"></script>
+{%- render 'kisisel-hediye' -%}

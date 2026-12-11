@@ -10,6 +10,7 @@ const V = {
   bejS: 49661755851038, maviS: 49661735993630, indigoS: 50171329544478,
   footballSet: 59857935335710, heartsSet: 59857973641502,
   tote: 51795696943390,
+  kendiSet: 61403466826014,
   futbol: 49646794735902, harfA: 49646792868126, harfD: 49646792966430, harfH: 49646793097502
 };
 const satir = (v, q = 1) => ({ merchandiseId: 'gid://shopify/ProductVariant/' + v, quantity: q });
@@ -27,6 +28,8 @@ const SEPETLER = {
   'l) yalnız 1 sweatshirt + HANDE300 (tam 1.750 TL)': { lines: [satir(V.bejS)], kodlar: ['HANDE300'], ister: ['HANDE300'] },
   'm) 4 tekli patch + HANDE300 (bilgi: alt tutar sınırı)': { lines: [satir(V.futbol), satir(V.harfA), satir(V.harfD), satir(V.harfH)], kodlar: ['HANDE300'] },
   'n) 5 tekli patch + HANDE300 (bilgi: alt tutar sınırı)': { lines: [satir(V.futbol, 2), satir(V.harfA), satir(V.harfD), satir(V.harfH)], kodlar: ['HANDE300'] },
+  'o) 2 sweatshirt + Kendi 4\'lü Patch Setin + HANDE300': { lines: [{ ...satir(V.kendiSet), attributes: [{ key: 'Patch 1', value: 'Futbol Topu' }, { key: 'Patch 2', value: 'Snowy Dog' }, { key: 'Patch 3', value: 'Kırmızı Kalp' }, { key: 'Patch 4', value: 'Yıldız' }] }, satir(V.bejS), satir(V.maviS)], kodlar: ['HANDE300'], ister: ['hediye', 'HANDE300'] },
+  'p) 2 sweatshirt + hazır set + Kendi set (yalnız 1 hediye)': { lines: [satir(V.bejS), satir(V.maviS), satir(V.footballSet), satir(V.kendiSet)], kodlar: [], ister: ['hediye'] },
   'j) 2 sweatshirt + set + HANDE300 + FIRSTORDER': { lines: [satir(V.bejS), satir(V.maviS), satir(V.footballSet)], kodlar: ['HANDE300', 'FIRSTORDER'], ister: ['hediye', 'HANDE300'] }
 };
 const SORGU = `mutation S($lines: [CartLineInput!]!, $codes: [String!]) { cartCreate(input: { lines: $lines, discountCodes: $codes }) { cart { cost { subtotalAmount { amount } totalAmount { amount } } discountCodes { code applicable } discountAllocations { discountedAmount { amount } ... on CartCodeDiscountAllocation { code } ... on CartAutomaticDiscountAllocation { title } } lines(first: 30) { nodes { quantity merchandise { ... on ProductVariant { price { amount } product { title } } } cost { totalAmount { amount } } discountAllocations { discountedAmount { amount } ... on CartCodeDiscountAllocation { code } ... on CartAutomaticDiscountAllocation { title } } } } } userErrors { message } } }`;

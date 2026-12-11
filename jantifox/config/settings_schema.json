@@ -1763,5 +1763,80 @@
         "default": "5.000 TL ve üzeri"
       }
     ]
+  },
+  {
+    "name": "Hediye patch kampanyası",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "2 sweatshirt alana patch seti hediye. Hediyeyi Shopify'daki otomatik indirim verir; bu ayarlar yalnızca sepetteki uyarıyı, hediye seçim penceresini ve tasarım aracındaki kampanya satırını yönetir. Kampanya bitince indirimi kapatın ve bu ayarı da kapatın."
+      },
+      {
+        "type": "checkbox",
+        "id": "hediye_aktif",
+        "label": "Sepet uyarısı ve hediye seçimi açık",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "hediye_adet",
+        "label": "Hediye için gereken sweatshirt adedi",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "type": "text",
+        "id": "hediye_indirim",
+        "label": "Hediye indiriminin adı",
+        "info": "Shopify'daki otomatik indirimin başlığıyla aynı olmalı; sepette hediyenin uygulandığı buradan anlaşılır.",
+        "default": "Patch Free for 2 Sweatshirts"
+      },
+      {
+        "type": "collection",
+        "id": "hediye_sweatshirtler",
+        "label": "Sayılan sweatshirt'ler",
+        "info": "Boşsa Sweatshirts koleksiyonu."
+      },
+      {
+        "type": "collection",
+        "id": "hediye_setler",
+        "label": "Hediye setleri",
+        "info": "Boşsa Patch Setleri. İndirimin hediye koleksiyonuyla aynı olmalı."
+      },
+      {
+        "type": "product",
+        "id": "hediye_kendi_set",
+        "label": "Kendi 4'lü Patch Setin ürünü",
+        "info": "Boşsa kendi-4lu-patch-setin."
+      },
+      {
+        "type": "collection",
+        "id": "hediye_patchler",
+        "label": "4 patch seçimindeki patch'ler",
+        "info": "Boşsa Janti Patchler. Yalnızca giftpatch etiketli, tek seçenekli ve stokta olanlar listelenir."
+      },
+      {
+        "type": "text",
+        "id": "hediye_metin_az",
+        "label": "Eksik sweatshirt metni",
+        "info": "{kalan}: eksik sweatshirt sayısı.",
+        "default": "{kalan} sweatshirt daha ekle, bir patch seti hediye!"
+      },
+      {
+        "type": "text",
+        "id": "hediye_metin_hazir",
+        "label": "Hediye hakkı metni",
+        "info": "{adet}: gereken sweatshirt sayısı.",
+        "default": "{adet} sweatshirt aldın: bir patch seti hediye!"
+      },
+      {
+        "type": "text",
+        "id": "hediye_metin_tamam",
+        "label": "Hediye sepette metni",
+        "default": "Hediye patch setin sepette ✓"
+      }
+    ]
   }
 ]
