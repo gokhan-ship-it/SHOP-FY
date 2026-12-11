@@ -122,6 +122,20 @@
     }
   }
 
+  // Tasarımlı ürünü silme sorusu ürünün adına göre: "Sweatshirt'ü silersen…", "Şapkayı silersen…" (eskiden hep "Çantayı")
+  var SILME_ADLARI = [[/sweat/, 'Sweatshirt\'ü'], [/t-?shirt|ti[sş][oö]rt/, 'Tshirt\'ü'], [/[sş]apka|bere/, 'Şapkayı'], [/kulakl[ıi]k/, 'Kulaklığı'], [/kalem kutu/, 'Kalem kutusunu'], [/kalemlik/, 'Kalemliği'], [/[cç]anta/, 'Çantayı']];
+  function silmeSorusu(kalem) {
+    var b = String((kalem && (kalem.product_title || kalem.title)) || '').toLocaleLowerCase('tr-TR');
+    var ad = 'Ürünü';
+    for (var i = 0; i < SILME_ADLARI.length; i++) {
+      if (SILME_ADLARI[i][0].test(b)) {
+        ad = SILME_ADLARI[i][1];
+        break;
+      }
+    }
+    return ad + ' silersen bu tasarıma ait tüm patch\'ler de sepetten çıkar. Devam edilsin mi?';
+  }
+
   function kacis(m) {
     return String(m == null ? '' : m).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -607,7 +621,7 @@
         if (!window.confirm('Hediye Tshirt sepetten çıkarılsın mı?')) return;
         islem(hediyeCikar(g));
       } else if (rol === 'baz') {
-        if (!window.confirm(g.hediye ? 'Sweatshirt\'ü silersen kombindeki patch\'ler ve hediye Tshirt de sepetten çıkar. Devam edilsin mi?' : 'Çantayı silersen bu tasarıma ait tüm patch\'ler de sepetten çıkar. Devam edilsin mi?')) return;
+        if (!window.confirm(g.hediye ? 'Sweatshirt\'ü silersen kombindeki patch\'ler ve hediye Tshirt de sepetten çıkar. Devam edilsin mi?' : silmeSorusu(g.baz || bilgi.kalem))) return;
         islem(grupSil(g));
       } else if (rol === 'patch' && g.hediye && g.baz && takiliPatch(g) - patchBirimi(g, bilgi.kalem) < KOMBIN_DAHIL) {
         // Kombin bozulacak: patch'le birlikte hediye Tshirt de çıkar
@@ -652,7 +666,7 @@
         return;
       }
       if (yeni === 0) {
-        if (!window.confirm(kombinde ? 'Sweatshirt\'ü silersen kombindeki patch\'ler ve hediye Tshirt de sepetten çıkar. Devam edilsin mi?' : 'Çantayı silersen bu tasarıma ait tüm patch\'ler de sepetten çıkar. Devam edilsin mi?')) {
+        if (!window.confirm(kombinde ? 'Sweatshirt\'ü silersen kombindeki patch\'ler ve hediye Tshirt de sepetten çıkar. Devam edilsin mi?' : silmeSorusu(bilgi.grup.baz || bilgi.kalem))) {
           girdi.value = bilgi.kalem.quantity;
           return;
         }

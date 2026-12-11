@@ -40,7 +40,27 @@
   // Tek patch'lik üründe yakın görünüm Velcro'nun ortasında bu kenarlı kareye göre (cm): en büyük patch (~9,6 cm boy)
   // pencerede görünür kalır
   var TEK_PATCH_YAKIN = 10;
-  var TEK_PATCH_NOTU = 'Bu çantaya tek patch takılır.';
+  // Ürünün adına göre Türkçe hâlleri: metinler çantaya göre yazılmıştı, sweatshirt / Tshirt / şapka / kulaklık / kalem
+  // kutusunda da doğru okunsun ("Sadece sweatshirt'ü al", "şapkada yer yok"). Tanınmayan ürün: "ürün".
+  // i: belirtme (-ı), e: yönelme (-a), de: bulunma (-da), ini: iyelikli belirtme ("çantanı")
+  var URUN_SOZLERI = [
+    [/sweat/, { i: 'sweatshirt\'ü', e: 'sweatshirt\'e', de: 'sweatshirt\'te', ini: 'sweatshirt\'ünü' }],
+    [/t-?shirt|ti[sş][oö]rt/, { i: 'Tshirt\'ü', e: 'Tshirt\'e', de: 'Tshirt\'te', ini: 'Tshirt\'ünü' }],
+    [/[sş]apka|bere/, { i: 'şapkayı', e: 'şapkaya', de: 'şapkada', ini: 'şapkanı' }],
+    [/kulakl[ıi]k/, { i: 'kulaklığı', e: 'kulaklığa', de: 'kulaklıkta', ini: 'kulaklığını' }],
+    [/kalem kutu/, { i: 'kalem kutusunu', e: 'kalem kutusuna', de: 'kalem kutusunda', ini: 'kalem kutunu' }],
+    [/kalemlik/, { i: 'kalemliği', e: 'kalemliğe', de: 'kalemlikte', ini: 'kalemliğini' }],
+    [/[cç]anta/, { i: 'çantayı', e: 'çantaya', de: 'çantada', ini: 'çantanı' }]
+  ];
+  var GENEL_SOZ = { i: 'ürünü', e: 'ürüne', de: 'üründe', ini: 'ürününü' };
+  function urunSozu(m) {
+    var b = String((m && m.urun && m.urun.baslik) || '').toLocaleLowerCase('tr-TR');
+    for (var i = 0; i < URUN_SOZLERI.length; i++) if (URUN_SOZLERI[i][0].test(b)) return URUN_SOZLERI[i][1];
+    return GENEL_SOZ;
+  }
+  function tekPatchNotu(m) {
+    return 'Bu ' + urunSozu(m).e + ' tek patch takılır.';
+  }
   // Alan başına tek patch'lik ürün (harita.alan_basina_tek_patch, ör. peluş kulaklık: her kulağa bir patch)
   var ALAN_TEK_NOTU = 'Her alana tek patch takılır.';
   var labOnbellek = {};
@@ -3403,7 +3423,7 @@
       // Özet'te ince satır: solda "‹ Tasarıma dön", ortada "Özet"
       (this.alt
         ? '<div class="kp-ust">' +
-          '<button type="button" class="kp-geri" data-kp-kapat aria-label="Çanta tasarımına dön"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+          '<button type="button" class="kp-geri" data-kp-kapat aria-label="' + kacis(buyukBas(urunSozu(this.secenek.ana && this.secenek.ana.m).ini)) + ' tasarımına dön"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
           '<div class="kp-ust__metin"><h2 id="kp-editor-baslik" class="kp-ust__baslik" data-kp-baslik>' + kacis(aks.ad) + ' tasarla</h2>' +
           (this.secenek.buyuk ? '<p class="kp-yol">Velcro alanın neredeyse tamamını kaplar</p>' : '') + '</div>' +
           '</div>'
@@ -3953,7 +3973,7 @@
       self.yaziIpucu = '';
       self.yaziZamani = Date.now();
       self.yenile();
-      if (yerineGecti) self.bildir(TEK_PATCH_NOTU + ' Yazı ikonun yerine geçti.', { sure: 4000 });
+      if (yerineGecti) self.bildir(tekPatchNotu(self.m) + ' Yazı ikonun yerine geçti.', { sure: 4000 });
     });
     window.addEventListener('resize', function () {
       if (!self.el.hidden) {
@@ -4215,6 +4235,7 @@
   Editor.prototype.altVazgec = function () {
     var self = this;
     var tur = aksesuarTuru(this.secenek.aksesuar);
+    var anaSoz = urunSozu(this.secenek.ana && this.secenek.ana.m);
     var cik = function () {
       self.ilk = JSON.stringify(self.t);
       self.kapat(false);
@@ -4226,13 +4247,13 @@
       return this.onayGoster(tur + ' tasarımın silinsin mi?', [
         { yazi: 'Sil', birincil: true, eylem: cik },
         { yazi: 'Devam et', eylem: function () {} }
-      ], tur + ' çantaya eklenmez, çantadaki tasarımın değişmez.');
+      ], tur + ' ' + anaSoz.e + ' eklenmez, ' + anaSoz.de + 'ki tasarımın değişmez.');
     }
     if (JSON.stringify(this.t) === this.ilk) return cik();
     this.onayGoster('Değişiklikler geri alınsın mı?', [
       { yazi: 'Geri al', birincil: true, eylem: cik },
       { yazi: 'Devam et', eylem: function () {} }
-    ], tur + ' çantada son yerleştirdiğin haliyle kalır.');
+    ], tur + ' ' + anaSoz.de + ' son yerleştirdiğin haliyle kalır.');
   };
 
   // Alttaki toplam: kampanya simülasyonu sonuçlandıysa indirimli, eski toplam üstü çizili.
@@ -4384,7 +4405,7 @@
       '</div>' +
       this.yaziYeriHtml() +
       '<div class="kp-stil-secim" data-kp-stil-secim role="group" aria-label="Harflerin stili" hidden></div>' +
-      '<p id="kp-yazi-ipucu" class="kp-yazi-ipucu">' + (tek ? TEK_PATCH_NOTU + ' Bir harf ya da bir rakam yaz, ya da Görsel\'den bir patch seç.' : 'Harflere dokunarak her birinin stilini ayrı seçebilirsin.') + '</p>' +
+      '<p id="kp-yazi-ipucu" class="kp-yazi-ipucu">' + (tek ? tekPatchNotu(this.m) + ' Bir harf ya da bir rakam yaz, ya da Görsel\'den bir patch seç.' : 'Harflere dokunarak her birinin stilini ayrı seçebilirsin.') + '</p>' +
       '<div class="kp-karakterler" data-kp-karakterler role="group" aria-label="Karakterler"></div>' +
       '<div class="kp-stil" data-kp-stil-panel hidden></div>' +
       '</div>' +
@@ -4402,7 +4423,7 @@
   Editor.prototype.yaziYeriHtml = function () {
     var hz = harfAlanlari(this.m);
     if (hz.length < 2) return '';
-    var ne = /çanta/i.test(this.m.urun.baslik || '') ? 'Bu çantada ' : 'Bu üründe ';
+    var ne = 'Bu ' + urunSozu(this.m).de + ' ';
     var secenekler = [{ id: 'oto', ad: 'Otomatik' }].concat(hz.map(function (a, i) { return { id: a.id, ad: a.ad || 'Alan ' + (i + 1) }; }));
     return '<div class="kp-yazi-yeri" data-kp-yazi-yeri-kap>' +
       '<div class="kp-yazi-yeri__ust"><span class="kp-yazi-yeri__baslik" id="kp-yazi-yeri-baslik">Yazının yeri</span>' +
@@ -4518,7 +4539,7 @@
       '<div class="kp-ara"><svg class="kp-ara__simge" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<input type="search" class="kp-ara__girdi" data-kp-gorsel-ara placeholder="Görsel ara: kalp, kedi, futbol…" aria-label="Görsel ara" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>' +
       '<p class="kp-gorsel-fiyat" data-kp-ikon-fiyat>' + kacis(this.ikonFiyatYazisi()) + '</p>' +
-      (this.m.tekPatch ? '<p class="kp-yazi-ipucu" data-kp-tek-patch-notu>' + TEK_PATCH_NOTU + ' Seçtiğin görsel yazının ya da önceki görselin yerine geçer.</p>' : '') +
+      (this.m.tekPatch ? '<p class="kp-yazi-ipucu" data-kp-tek-patch-notu>' + tekPatchNotu(this.m) + ' Seçtiğin görsel yazının ya da önceki görselin yerine geçer.</p>' : '') +
       '<div class="kp-gorsel-icerik" data-kp-gorsel-icerik></div>';
     var ara = panel.querySelector('[data-kp-gorsel-ara]');
     ara.addEventListener('input', function () {
@@ -4767,7 +4788,7 @@
     var onceT = JSON.parse(once);
     this.bildir(
       aks.ad + (icTasarim && !bosMu(icTasarim) ? ' tasarımınla' : '') + ' yerleştirildi.' +
-      (kenaraGiden.length ? ' Çantadaki ' + kenaraGiden.join(' ve ') + ' kenara alındı, istediklerini geri sürükleyebilirsin.' : ''),
+      (kenaraGiden.length ? ' ' + buyukBas(urunSozu(this.m).de) + 'ki ' + kenaraGiden.join(' ve ') + ' kenara alındı, istediklerini geri sürükleyebilirsin.' : ''),
       { eylem: { yazi: 'Geri al', fn: function () {
         // Sonradan başka değişiklik yapıldıysa: aksesuar (tasarımıyla) çıkar, hâlâ kenarda duran patch'ler eski yerlerine döner
         this.islemiGeriAl(sonra, function () {
@@ -4912,7 +4933,7 @@
     sonaAl(this.t, yeni.uid);
     this.yenile();
     this.vurgula([yeni.uid]);
-    if (!tasima) this.bildir(ad + ' için çantada yer yok, kenara alındı. Yer açıp çantaya sürüklersen fiyata eklenir.', { sure: 4500 });
+    if (!tasima) this.bildir(ad + ' için ' + urunSozu(this.m).de + ' yer yok, kenara alındı. Yer açıp ' + urunSozu(this.m).e + ' sürüklersen fiyata eklenir.', { sure: 4500 });
     else this.bildirimKapat();
     return true;
   };
@@ -4926,7 +4947,7 @@
     if (this.parcaEkle('icon', ikon.id, ikon.varyant, ikon)) {
       this.sonIkon = ikon;
       olayYayinla('ikon_eklendi', { urun_id: this.m.urun.id, ikon_id: ikon.id, ikon_adi: ikon.ad });
-      if (yerineGecti) this.bildir(TEK_PATCH_NOTU + ' ' + ikon.ad + ', ' + yerineGecti + ' yerine geçti.', { sure: 4000 });
+      if (yerineGecti) this.bildir(tekPatchNotu(this.m) + ' ' + ikon.ad + ', ' + yerineGecti + ' yerine geçti.', { sure: 4000 });
     } else if (onceki) {
       this.t = onceki;
       this.isimGirdisiniEsitle();
@@ -5037,7 +5058,7 @@
     this.vurgula(this.t.parcalar.filter(function (p) { return p.setGrup === id; }).map(function (p) { return p.uid; }));
     var sonra = JSON.stringify(this.t);
     // Kombin: kenardakiler de kombinde, hediye Tshirt'e takılabilir
-    var yerAdi = this.kombin ? 'sweatshirt\'te' : 'çantada';
+    var yerAdi = this.kombin ? 'sweatshirt\'te' : urunSozu(this.m).de;
     var kenarNotu = this.kombin ? ' Kenardakileri hediye Tshirt\'üne takabilirsin.' : '';
     this.bildir(
       st.ad + ' seti eklendi.' + (!kenarda ? '' : !cantada
@@ -5613,7 +5634,7 @@
       if (!self.alanaYerlestir(g, false)) kenara++;
     });
     this.yenile();
-    if (kenara) this.bildir(this.alt ? 'Bazı patch\'ler için yer yok. Birini kaldırıp tekrar dene.' : kenara + ' patch için çantada yer yok, kenara alındı.', { sure: 3500 });
+    if (kenara) this.bildir(this.alt ? 'Bazı patch\'ler için yer yok. Birini kaldırıp tekrar dene.' : kenara + ' patch için ' + urunSozu(this.m).de + ' yer yok, kenara alındı.', { sure: 3500 });
   };
 
   // Grubu (yazı, harf, ikon ya da aksesuar) dx, dy kadar kaydırır
@@ -5638,7 +5659,7 @@
     else if (!this.alt) kenaraAl(this.t, grup);
     if (yenileme !== false) {
       this.yenile();
-      if (!t0) this.bildir(this.alt ? this.grupAdi(grup) + ' için yer yok. Başka bir patch\'i taşı ya da kaldır.' : this.grupAdi(grup) + ' için çantada yer yok, kenara alındı.', { sure: 3500 });
+      if (!t0) this.bildir(this.alt ? this.grupAdi(grup) + ' için yer yok. Başka bir patch\'i taşı ya da kaldır.' : this.grupAdi(grup) + ' için ' + urunSozu(this.m).de + ' yer yok, kenara alındı.', { sure: 3500 });
     }
     return !!t0;
   };
@@ -5660,7 +5681,7 @@
       }
     }
     this.yenile();
-    this.bildir(this.alt && kenaraGiden ? 'Bazı patch\'ler için yer yok. Birini kaldırıp tekrar dene.' : kenaraGiden ? 'Patch\'ler düzeltildi. ' + kenaraGiden + ' tanesine çantada yer olmadığı için kenara alındı.' : 'Patch\'ler düzeltildi.', { sure: 3500 });
+    this.bildir(this.alt && kenaraGiden ? 'Bazı patch\'ler için yer yok. Birini kaldırıp tekrar dene.' : kenaraGiden ? 'Patch\'ler düzeltildi. ' + kenaraGiden + ' tanesine ' + urunSozu(this.m).de + ' yer olmadığı için kenara alındı.' : 'Patch\'ler düzeltildi.', { sure: 3500 });
   };
 
   // Kenardaki grubu çantada boş bir yere yerleştirmeyi dener (yerleşmiş patch'ler oynamaz)
@@ -5692,7 +5713,7 @@
       else kalan++;
     });
     this.yenile();
-    this.bildir(!yerlesen ? 'Çantada boş yer yok, patch\'ler kenarda kaldı.' : kalan ? yerlesen + ' tanesi çantaya yerleşti, ' + kalan + ' tanesi kenarda kaldı.' : 'Hepsi çantaya yerleşti.', { sure: 3500 });
+    this.bildir(!yerlesen ? buyukBas(urunSozu(this.m).de) + ' boş yer yok, patch\'ler kenarda kaldı.' : kalan ? yerlesen + ' tanesi ' + urunSozu(this.m).e + ' yerleşti, ' + kalan + ' tanesi kenarda kaldı.' : 'Hepsi ' + urunSozu(this.m).e + ' yerleşti.', { sure: 3500 });
   };
 
   // Kenardaki gruplar, tasarımdaki sırayla: [{ grup, parcalar }]
@@ -5726,7 +5747,7 @@
         return '<span class="kp-kenar__parca' + (p.sekil.t === 'circle' ? ' kp-parca--daire' : '') + (p.tip === 'aksesuar' ? ' kp-kenar__parca--aksesuar' : '') + '" style="--oran:' + oran.toFixed(3) + '">' +
           (g ? '<img src="' + kacis(g) + '" alt="" draggable="false">' : '<span>' + kacis(p.etiket) + '</span>') + '</span>';
       }).join('');
-      return '<button type="button" class="kp-kenar__oge' + (secili === k.grup ? ' kp-kenar__oge--secili' : '') + '" data-kp-kenar-grup="' + kacis(k.grup) + '" aria-label="' + kacis(ad) + ', kenarda. Çantaya sürükleyebilirsin.">' + ic + '</button>';
+      return '<button type="button" class="kp-kenar__oge' + (secili === k.grup ? ' kp-kenar__oge--secili' : '') + '" data-kp-kenar-grup="' + kacis(k.grup) + '" aria-label="' + kacis(ad) + ', kenarda. ' + kacis(buyukBas(urunSozu(self.m).e)) + ' sürükleyebilirsin.">' + ic + '</button>';
     }).join('');
     if (listeEl.innerHTML !== html) listeEl.innerHTML = html;
     var not = this.el.querySelector('[data-kp-kenar-not]');
@@ -6712,13 +6733,13 @@
       return;
     }
     if (bosMu(this.t)) {
-      // Hiç patch yok: geri dön ya da sadece çanta (alttaki "Sepete ekle" de düz çantayı ekler)
+      // Hiç patch yok: geri dön ya da sadece ürün (alttaki "Sepete ekle" de düz ürünü ekler)
       var bos =
         '<h3 id="kp-p-ozet" class="kp-panel__baslik" tabindex="-1">Henüz patch eklemedin</h3>' +
-        '<p class="kp-panel__aciklama">Çantanı isim, rakam ya da ikonla kişiselleştirebilir ya da sadece çantayı alabilirsin.</p>' +
+        '<p class="kp-panel__aciklama">' + kacis(buyukBas(urunSozu(this.m).ini)) + ' isim, rakam ya da ikonla kişiselleştirebilir ya da sadece ' + kacis(urunSozu(this.m).i) + ' alabilirsin.</p>' +
         '<div class="kp-ozet-bos">' +
         '<button type="button" class="kp-oneri" data-kp-geri-don>Patch eklemek için geri dön</button>' +
-        '<button type="button" class="kp-oneri kp-oneri--ikincil" data-kp-sade-al>Sadece çantayı al</button>' +
+        '<button type="button" class="kp-oneri kp-oneri--ikincil" data-kp-sade-al>Sadece ' + kacis(urunSozu(this.m).i) + ' al</button>' +
         '</div>';
       if (panel.innerHTML !== bos) panel.innerHTML = bos;
       this.ozetSahne = null;
@@ -6798,7 +6819,7 @@
     var kombinKenar = this.kombin ? kombinPatchSayisi(dS.parcalar) - patchSayisi : 0;
     yaz('[data-kp-oz-adet]', kacis(this.kombin
       ? (patchSayisi + kombinKenar) + ' patch · ' + (kombinKenar ? patchSayisi + '\'' + sayiEki(patchSayisi) + ' sweatshirt\'e takılı, ' + kombinKenar + '\'' + sayiEki(kombinKenar) + ' Tshirt için kenarda' : 'sweatshirt\'e takılı')
-      : patchSayisi + ' patch' + (aksSayisi ? ' · ' + aksSayisi + ' aksesuar' : '') + ' · çantaya takılı'));
+      : patchSayisi + ' patch' + (aksSayisi ? ' · ' + aksSayisi + ' aksesuar' : '') + ' · ' + urunSozu(this.m).e + ' takılı'));
     yaz('[data-kp-oz-uyari]', engelliAdim ? '<p class="kp-uyari kp-uyari--hata">' + engelliAdim.ad + ' bölümünde çözülmesi gereken bir sorun var.</p>' : '');
     yaz('[data-kp-oz-dokum]',
       '<table class="kp-ozet"><tbody>' + satirlar + kampanyaSatirlari + '</tbody>' +
@@ -10051,7 +10072,7 @@
     if (fiyatEl && v0 && v0.fiyat != null) fiyatEl.textContent = (m.tekPatch ? 'Patch ' : 'Her patch ') + paraBicimle(v0.fiyat);
   };
 
-  // "Sadece çantayı al": düz ürün akışı (temanın kendi sepete ekleme formu)
+  // "Sadece çantayı / sweatshirt'ü … al": düz ürün akışı (temanın kendi sepete ekleme formu)
   KisiselKart.prototype.sadeSepet = function () {
     if (this.mod !== 'sade') this.modDegistir('sade');
     var form = document.getElementById(this.formId);
@@ -10290,7 +10311,7 @@
     ].filter(Boolean);
   };
 
-  // Butonlar: temanın "Sepete ekle"si (ana ve sabit çubuk) "Sadece çantayı sepete ekle" olur, davranışı aynı kalır
+  // Butonlar: temanın "Sepete ekle"si (ana ve sabit çubuk) "Sadece çantayı / sweatshirt'ü … sepete ekle" olur, davranışı aynı kalır
   // (kod yüklenmezse temanın kendi yazısı durur). Kırmızı buton "Tasarımımı sepete ekle · toplam"; sığmazsa tutarsız.
   KisiselKart.prototype.butonlariGuncelle = function (f) {
     if (!bosMu(this.tasarim)) {
@@ -10303,11 +10324,12 @@
         yazi.textContent = dugmeAdi;
       }
     }
+    var sade = 'Sadece ' + urunSozu(this.model).i + ' sepete ekle';
     this.gonderButonlari().forEach(function (b) {
       var yazi = b.querySelector('span');
       // Tükendi gibi tema durumlarında temanın yazısına dokunulmaz
       if (!yazi || b.disabled) return;
-      if (yazi.textContent.trim() !== 'Sadece çantayı sepete ekle') yazi.textContent = 'Sadece çantayı sepete ekle';
+      if (yazi.textContent.trim() !== sade) yazi.textContent = sade;
     });
   };
 

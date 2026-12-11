@@ -21,6 +21,43 @@
     Tek patch'lik ürün (haritada tek_patch, ör. mini çanta): kart metinleri tek patch'e göre
   endcomment
   assign kp_tek = product.metafields.kisisellestirme.harita.value.tek_patch
+  comment
+    Ürünün adına göre metinler (eskiden hep "çanta"): kp_i "Sadece sweatshirt'ü al", kp_ini "ikinci şapkanı tasarla",
+    kp_in "kulaklığın üzerinde". assets/kisisel-editor.js'teki URUN_SOZLERI ile aynı sıra (sweatshirt, Tshirt'ten önce).
+  endcomment
+  assign kp_ad = product.title | downcase
+  assign kp_i = 'ürünü'
+  assign kp_ini = 'ürününü'
+  assign kp_in = 'ürünün'
+  if kp_ad contains 'sweat'
+    assign kp_i = "sweatshirt'ü"
+    assign kp_ini = "sweatshirt'ünü"
+    assign kp_in = "sweatshirt'ün"
+  elsif kp_ad contains 'tshirt' or kp_ad contains 't-shirt' or kp_ad contains 'tişört'
+    assign kp_i = "Tshirt'ü"
+    assign kp_ini = "Tshirt'ünü"
+    assign kp_in = "Tshirt'ün"
+  elsif kp_ad contains 'şapka' or kp_ad contains 'sapka' or kp_ad contains 'bere' or product.title contains 'Şapka'
+    assign kp_i = 'şapkayı'
+    assign kp_ini = 'şapkanı'
+    assign kp_in = 'şapkanın'
+  elsif kp_ad contains 'kulaklık' or kp_ad contains 'kulaklik'
+    assign kp_i = 'kulaklığı'
+    assign kp_ini = 'kulaklığını'
+    assign kp_in = 'kulaklığın'
+  elsif kp_ad contains 'kalem kutu'
+    assign kp_i = 'kalem kutusunu'
+    assign kp_ini = 'kalem kutunu'
+    assign kp_in = 'kalem kutusunun'
+  elsif kp_ad contains 'kalemlik'
+    assign kp_i = 'kalemliği'
+    assign kp_ini = 'kalemliğini'
+    assign kp_in = 'kalemliğin'
+  elsif kp_ad contains 'çanta' or kp_ad contains 'canta' or product.title contains 'Çanta'
+    assign kp_i = 'çantayı'
+    assign kp_ini = 'çantanı'
+    assign kp_in = 'çantanın'
+  endif
   if kp_acik == '1'
     assign katalog = shop.metaobjects.kisisellestirme_katalog.ana
     if katalog != blank
@@ -60,7 +97,7 @@
     <div class="kisisel-kart__tekrar" data-kisisel-tekrar hidden>
       <div class="kisisel-kart__tekrar-metin">
         <p class="kisisel-kart__tekrar-baslik">Bir tane daha yapmak ister misin?</p>
-        <p class="kisisel-kart__tekrar-alt">{% if kombin %}Başka bir renkte ikinci kombinini tasarla, Tshirt'ü yine hediye.{% elsif kp_tek %}Farklı bir patch'le ikinci çantanı tasarla.{% else %}Farklı bir isim ve patch'lerle ikinci çantanı tasarla.{% endif %}</p>
+        <p class="kisisel-kart__tekrar-alt">{% if kombin %}Başka bir renkte ikinci kombinini tasarla, Tshirt'ü yine hediye.{% elsif kp_tek %}Farklı bir patch'le ikinci {{ kp_ini }} tasarla.{% else %}Farklı bir isim ve patch'lerle ikinci {{ kp_ini }} tasarla.{% endif %}</p>
       </div>
       <button type="button" class="btn kisisel-kart__buton--marka kisisel-kart__tekrar-buton" data-kisisel-yeni>Yeni tasarım</button>
     </div>
@@ -72,7 +109,7 @@
           <span class="kisisel-kart__ornek" data-kisisel-ornek aria-hidden="true">{% if kombin %}<span>A</span><span>B</span>{% elsif kp_tek %}<span>A</span>{% else %}<span>A</span><span>B</span><span>C</span>{% endif %}</span>
           <div class="kisisel-kart__metin">
             <p class="kisisel-kart__baslik">{% if kombin %}Kombinini tasarla{% else %}Ürünü kişiselleştir{% endif %}</p>
-            <p class="kisisel-kart__aciklama">{% if kombin %}Sweatshirt'ünü ve hediye Tshirt'ünü seç, bir patch seti ya da 4 patch seç: hepsi fiyata dahil.{% elsif kp_tek %}Bir harf, rakam ya da ikon patch'i seç, çantanın üzerinde canlı gör.{% else %}İsim, rakam ve ikon patch'lerini seç, ürünün üzerinde canlı gör.{% endif %}</p>
+            <p class="kisisel-kart__aciklama">{% if kombin %}Sweatshirt'ünü ve hediye Tshirt'ünü seç, bir patch seti ya da 4 patch seç: hepsi fiyata dahil.{% elsif kp_tek %}Bir harf, rakam ya da ikon patch'i seç, {{ kp_in }} üzerinde canlı gör.{% else %}İsim, rakam ve ikon patch'lerini seç, ürünün üzerinde canlı gör.{% endif %}</p>
           </div>
         </div>
         <button type="button" class="btn button--full-width kisisel-kart__buton kisisel-kart__buton--marka" data-kisisel-ac>
@@ -84,7 +121,7 @@
           {%- else -%}
           {%- assign kp_patch_fiyat = katalog.harf_setleri.value.first.selected_or_first_available_variant.price -%}
           <span class="kisisel-kart__fiyat" data-kisisel-patch-fiyat>{% if kp_patch_fiyat %}{% if kp_tek %}Patch{% else %}Her patch{% endif %} {{ kp_patch_fiyat | divided_by: 100 }} TL{% endif %}</span>
-          <button type="button" class="kisisel-kart__link" data-kisisel-sade>Sadece çantayı al</button>
+          <button type="button" class="kisisel-kart__link" data-kisisel-sade>Sadece {{ kp_i }} al</button>
           {%- endif -%}
         </div>
       </div>
