@@ -47,9 +47,11 @@
   function vurguVar() {
     return !!VURGU && kodlar().some(function (c) { return buyuk(c.code) === buyuk(VURGU); });
   }
+  // Bizim ve hediye uyarısının (kisisel-hediye) düğümleri: bunlar değişince sepet yeniden okunmaz. İki betik birbirinin
+  // yazdığını "sepet değişti" sanırsa sonsuz cart.js döngüsü kurulur
+  var BIZIM = '[data-kp-kod], [data-kp-kod-serit], [data-kp-kod-kart], [data-kp-hediye-serit]';
   function kendiDugumu(n) {
-    return n.nodeType !== 1 || (n.hasAttribute && (n.hasAttribute('data-kp-kod') || n.hasAttribute('data-kp-kod-serit') || n.hasAttribute('data-kp-kod-kart'))) ||
-      (n.closest && n.closest('[data-kp-kod], [data-kp-kod-serit]'));
+    return n.nodeType !== 1 || !n.closest || !!n.closest(BIZIM);
   }
 
   /* ---------------- Sepet ---------------- */
@@ -65,12 +67,15 @@
   var bekleyen = null;
   var istekte = false;
   var tekrar = false;
+  var sonOkuma = 0;
+  var GOZCU_ARALIK = 2000;
   function oku() {
     if (istekte) {
       tekrar = true;
       return;
     }
     istekte = true;
+    sonOkuma = Date.now();
     sepetGetir()
       .then(ciz)
       .catch(function () { /* sepet okunamadı */ })
@@ -82,9 +87,29 @@
         }
       });
   }
+  // Sepet olayı (tema güncelledi, kod yazıldı): kısa gecikmeyle okunur
   function yakinda() {
     clearTimeout(bekleyen);
-    bekleyen = setTimeout(oku, 250);
+    bekleyen = setTimeout(function () {
+      bekleyen = null;
+      oku();
+    }, 250);
+  }
+  // Çekmece / sepet sayfası yeniden çizildi: kutu hemen eldeki sepetle yerine konur, sepet en fazla 2 saniyede bir okunur
+  var yerlesBekleyen = false;
+  function gozcuTetik() {
+    if (!yerlesBekleyen) {
+      yerlesBekleyen = true;
+      setTimeout(function () {
+        yerlesBekleyen = false;
+        if (sepet) kutulariCiz();
+      }, 0);
+    }
+    if (bekleyen) return;
+    bekleyen = setTimeout(function () {
+      bekleyen = null;
+      oku();
+    }, Math.max(250, GOZCU_ARALIK - (Date.now() - sonOkuma)));
   }
 
   // Kodlar sepete yazılır, sonra sepet yeniden okunur (update.js yanıtında indirim ayrıntısı yok)
@@ -169,7 +194,11 @@
         h.parentNode.insertBefore(k, h);
       }
       var ul = k.querySelector('[data-kp-kod-liste]');
-      if (ul.innerHTML !== liste) ul.innerHTML = liste;
+      // Son yazılan metinle karşılaştırılır: tarayıcının innerHTML'i (svg, boş öznitelik) kaynak metinden farklı döner
+      if (ul.kpHtml !== liste) {
+        ul.innerHTML = liste;
+        ul.kpHtml = liste;
+      }
       ul.hidden = !liste;
       var m = k.querySelector('[data-kp-kod-mesaj]');
       var metin = sonMesaj ? sonMesaj.metin : '';
@@ -329,7 +358,7 @@
         var d = Array.prototype.slice.call(k.addedNodes).concat(Array.prototype.slice.call(k.removedNodes));
         return d.some(function (n) { return !kendiDugumu(n); });
       });
-      if (ilgili) yakinda();
+      if (ilgili) gozcuTetik();
     });
     [document.querySelector('cart-drawer'), document.getElementById('main-cart-footer'), document.querySelector('cart-items')].filter(Boolean).forEach(function (h) {
       sepetGozcu.observe(h, { childList: true, subtree: true });

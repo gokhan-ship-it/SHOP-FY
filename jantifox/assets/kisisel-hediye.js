@@ -78,12 +78,15 @@
   var bekleyen = null;
   var istekte = false;
   var tekrar = false;
+  var sonOkuma = 0;
+  var GOZCU_ARALIK = 2000;
   function sepetOku() {
     if (istekte) {
       tekrar = true;
       return;
     }
     istekte = true;
+    sonOkuma = Date.now();
     fetch('/cart.js', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(hesapla)
@@ -96,9 +99,29 @@
         }
       });
   }
+  // Sepet olayı (tema güncelledi, ürün eklendi): kısa gecikmeyle okunur
   function yakinda() {
     clearTimeout(bekleyen);
-    bekleyen = setTimeout(sepetOku, 250);
+    bekleyen = setTimeout(function () {
+      bekleyen = null;
+      sepetOku();
+    }, 250);
+  }
+  // Çekmece / sepet sayfası yeniden çizildi: uyarı hemen eldeki durumla yerine konur, sepet en fazla 2 saniyede bir okunur
+  var yerlesBekleyen = false;
+  function gozcuTetik() {
+    if (!yerlesBekleyen) {
+      yerlesBekleyen = true;
+      setTimeout(function () {
+        yerlesBekleyen = false;
+        if (durum.yuklendi) ciz();
+      }, 0);
+    }
+    if (bekleyen) return;
+    bekleyen = setTimeout(function () {
+      bekleyen = null;
+      sepetOku();
+    }, Math.max(250, GOZCU_ARALIK - (Date.now() - sonOkuma)));
   }
 
   /* ---------------- Sepetteki uyarı ---------------- */
@@ -149,7 +172,11 @@
         h.parentNode.insertBefore(s, h);
       }
       s.className = 'kp-hediye-serit' + (durum.uygulandi ? ' kp-hediye-serit--tamam' : '') + (html.indexOf('kp-hediye-serit__dugmeler') !== -1 ? ' kp-hediye-serit--dugmeli' : '');
-      if (s.innerHTML !== html) s.innerHTML = html;
+      // Son yazılan metinle karşılaştırılır: tarayıcının innerHTML'i (boş öznitelik) kaynak metinden farklı döner
+      if (s.kpHtml !== html) {
+        s.innerHTML = html;
+        s.kpHtml = html;
+      }
     });
   }
 
@@ -575,8 +602,11 @@
     }
   });
 
+  // Bizim ve indirim kodu kutusunun (kisisel-kod) düğümleri: bunlar değişince sepet yeniden okunmaz. İki betik birbirinin
+  // yazdığını "sepet değişti" sanırsa sonsuz cart.js döngüsü kurulur
+  var BIZIM = '[data-kp-hediye-serit], [data-kp-kod], [data-kp-kod-serit], [data-kp-kod-kart]';
   function kendiDugumu(n) {
-    return n.nodeType !== 1 || (n.hasAttribute && n.hasAttribute('data-kp-hediye-serit')) || (n.closest && n.closest('[data-kp-hediye-serit]'));
+    return n.nodeType !== 1 || !n.closest || !!n.closest(BIZIM);
   }
   function gozle() {
     var gozcu = new MutationObserver(function (kayitlar) {
@@ -585,7 +615,7 @@
         var dugumler = Array.prototype.slice.call(k.addedNodes).concat(Array.prototype.slice.call(k.removedNodes));
         return dugumler.some(function (n) { return !kendiDugumu(n); });
       });
-      if (ilgili) yakinda();
+      if (ilgili) gozcuTetik();
     });
     [document.querySelector('cart-drawer'), document.querySelector('cart-items')].filter(Boolean).forEach(function (h) {
       gozcu.observe(h, { childList: true, subtree: true });
