@@ -128,14 +128,16 @@ const kodlu = vitrin.kartlar.filter((k) => k.kod);
 yaz('linkle gelene kartlarda "HANDE300 ile −300 TL"', kodlu.length === swKartlar.length && kodlu.every((k) => k.kod.trim() === 'HANDE300 ile −300 TL'), JSON.stringify(kodlu.map((k) => [k.urun, k.kod])));
 yaz('başlığın altında ikonlu ürün butonları: Sweatshirt seçili, sonra Çanta, T-shirt…', !!vitrin.menu && vitrin.menu.baslikAltinda && vitrin.menu.ikonlu && vitrin.menu.butonlar[0] === 'Sweatshirt*' && vitrin.menu.butonlar[1] === 'Çanta' && vitrin.menu.butonlar.includes('T-shirt') && !vitrin.menu.butonlar.includes('Kıyafet'), JSON.stringify(vitrin.menu));
 yaz('Sweatshirts sayfasında filtre ve sıralama yok', vitrin.filtresiz, String(vitrin.filtresiz));
-yaz('yeşil şerit: "HANDE300 kodu eklendi." butonların altında', !!vitrin.serit && /HANDE300 kodu eklendi\. Siparişinden 300 TL düşülecek\./.test(vitrin.serit.metin) && vitrin.serit.menuAltinda, JSON.stringify(vitrin.serit));
+yaz('yeşil şerit: "HANDE300 kodu eklendi." butonların altında', !!vitrin.serit && /HANDE300 kodu eklendi\.\s*Siparişinden 300 TL düşülecek\./.test(vitrin.serit.metin) && vitrin.serit.menuAltinda, JSON.stringify(vitrin.serit));
 yaz('kırmızı etiket "Kişiselleştir" etiketiyle üst üste binmiyor', swKartlar.every((k) => !k.ustUste), JSON.stringify(swKartlar.map((k) => [k.urun, k.ustUste])));
 
 await onizlemeCubuguGizle();
 await p.click('[data-kp-kod-serit-kapat]');
 const kapandi = await p.evaluate(() => { const s = document.querySelector('[data-kp-kod-serit]'); return !s || s.hidden || s.offsetParent === null; });
 await p.reload({ waitUntil: 'load' });
-await bekle(1500);
+// Kart satırları sepet okunduktan sonra çizilir; önce onları bekle (yoksa şerit de henüz çizilmemiş olur, "kapalı" yanlış geçer)
+await p.waitForSelector('[data-kp-kod-kart]', { timeout: 15000 }).catch(() => {});
+await bekle(500);
 const kapaliKaldi = await p.evaluate(() => { const s = document.querySelector('[data-kp-kod-serit]'); return !s || s.hidden || s.offsetParent === null; });
 const kartKaldi = await p.locator('[data-kp-kod-kart]').count();
 yaz('şerit × ile kapanıyor, yenilemede kapalı kalıyor (kart satırları duruyor)', kapandi && kapaliKaldi && kartKaldi >= 5, JSON.stringify({ kapandi, kapaliKaldi, kartKaldi }));
