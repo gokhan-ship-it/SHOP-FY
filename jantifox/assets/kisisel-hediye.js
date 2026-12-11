@@ -480,10 +480,18 @@
   var swVeri = null;
 
   function odakTuzagi(kok, kapat) {
+    // Escape tuş bırakılınca kapatır: keydown'da kapatınca odak çekmecedeki düğmeye dönüyor, tuşun bırakılması
+    // (keyup) çekmecenin içinde oluyor ve tema çekmeceyi de kapatıyordu.
+    kok.addEventListener('keyup', function (e) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      kapat();
+    });
     kok.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         e.preventDefault();
-        return kapat();
+        return;
       }
       if (e.key !== 'Tab') return;
       var odak = Array.prototype.filter.call(kok.querySelectorAll('button:not([disabled]):not([hidden]), a[href]'), function (x) { return x.offsetParent !== null; });
