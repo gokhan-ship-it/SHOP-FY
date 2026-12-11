@@ -301,6 +301,26 @@
     return document.querySelector('.collection-hero .collection-hero__title');
   }
 
+  // Ürün butonlarının ikonları: menü başlığındaki kelimeye göre seçilir (24x24, çizgi + pastel dolgu).
+  // "Sweatshirt" içinde "tshirt" geçtiği için sweat önce denetlenir.
+  var IKONLAR = [
+    { re: /sweat/, renk: '#bcd7ff', govde: '<path d="M9 3.5c.5 1.2 1.6 2 3 2s2.5-.8 3-2l3.6 1.3a2 2 0 0 1 1.3 1.6L21.5 17l-2.6.6L18 11v9.5H6V11l-.9 6.6-2.6-.6L4.1 6.4a2 2 0 0 1 1.3-1.6L9 3.5Z"/>', cizgi: '<path d="M2.7 15.2l2.6.5M21.3 15.2l-2.6.5M6 18.3h12"/>' },
+    { re: /t-?shirt|ti[sş][oö]rt/, renk: '#ffe27a', govde: '<path d="M9 3.5c.5 1.2 1.6 2 3 2s2.5-.8 3-2l4.2 1.6c.5.2.8.6.9 1.1l.9 3.6-3 1V20.5H6v-9.7l-3-1 .9-3.6c.1-.5.4-.9.9-1.1L9 3.5Z"/>', cizgi: '<path d="M6 10.8V8.6M18 10.8V8.6"/>' },
+    { re: /[cç]anta/, renk: '#ffc4cf', govde: '<path d="M5.5 9.5A4.5 4.5 0 0 1 10 5h4a4.5 4.5 0 0 1 4.5 4.5V19a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2Z"/>', cizgi: '<path d="M9.5 5V4a2.5 2.5 0 0 1 5 0v1M8.5 21v-4a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v4M8.5 10.5h7"/>' },
+    { re: /[sş]apka|bere/, renk: '#b9ebc8', govde: '<path d="M4.5 15.5a7.5 7.5 0 0 1 15 0Z"/><path d="M3 15.5h15c2 0 3.5.9 3.5 2s-1.5 2-3.5 2H4.5A1.5 1.5 0 0 1 3 18Z"/>', cizgi: '<path d="M12 8V7.2M12 8c-1.8 1.8-2.6 4.4-2.6 7.5M12 8c1.8 1.8 2.6 4.4 2.6 7.5"/>' },
+    { re: /kulakl/, renk: '#dccbff', govde: '<path d="M8.4 5.4 7.9 2.6l2.6 2Z"/><path d="m15.6 5.4.5-2.8-2.6 2Z"/><path d="M3 15.5A2.5 2.5 0 0 1 5.5 13H7v8H5.5A2.5 2.5 0 0 1 3 18.5Z"/><path d="M21 15.5a2.5 2.5 0 0 0-2.5-2.5H17v8h1.5a2.5 2.5 0 0 0 2.5-2.5Z"/>', cizgi: '<path d="M4.5 13.6V12a7.5 7.5 0 0 1 15 0v1.6"/>' },
+    { re: /patch|yama/, renk: '#ffd2a8', govde: '<circle cx="12" cy="12" r="9"/>', cizgi: '<circle cx="12" cy="12" r="6.6" stroke-dasharray="1.6 1.7"/><path fill="currentColor" stroke-width="1" d="M12 8.6l.82 2.27 2.41.08-1.9 1.48.67 2.32L12 13.4l-2 1.35.67-2.32-1.9-1.48 2.41-.08Z"/>' },
+    { re: /aksesuar/, renk: '#fff0a8', govde: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/>', cizgi: '<path d="M18.5 16.5v4M16.5 18.5h4"/>' },
+    { re: /./, renk: '#ebe6dd', govde: '<path d="M3 5v6.2a2 2 0 0 0 .6 1.4l8 8a2 2 0 0 0 2.8 0l6.2-6.2a2 2 0 0 0 0-2.8l-8-8A2 2 0 0 0 11.2 3H5a2 2 0 0 0-2 2Z"/>', cizgi: '<circle cx="7.5" cy="7.5" r="1.2"/>' }
+  ];
+
+  function ikonSvg(ad) {
+    var a = String(ad || '').toLocaleLowerCase('tr');
+    var ik = IKONLAR.filter(function (i) { return i.re.test(a); })[0];
+    return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">' +
+      '<g fill="' + ik.renk + '">' + ik.govde + '</g>' + ik.cizgi + '</svg>';
+  }
+
   function menuCiz() {
     var baslik = koleksiyonBasligi();
     var mevcut = document.querySelector('[data-kp-kod-menu]');
@@ -314,7 +334,9 @@
     n.setAttribute('data-kp-kod-menu', '');
     n.setAttribute('aria-label', 'Ürünler');
     n.innerHTML = MENU.map(function (l) {
-      return '<a class="kp-kod-menu__dugme" href="' + kacis(l.url) + '"' + (l.aktif ? ' aria-current="page"' : '') + '>' + kacis(l.ad) + '</a>';
+      return '<a class="kp-kod-menu__dugme" href="' + kacis(l.url) + '"' + (l.aktif ? ' aria-current="page"' : '') + '>' +
+        '<span class="kp-kod-menu__ikon" aria-hidden="true">' + ikonSvg(l.ad) + '</span>' +
+        '<span class="kp-kod-menu__ad">' + kacis(l.ad) + '</span></a>';
     }).join('');
     baslik.insertAdjacentElement('afterend', n);
   }
