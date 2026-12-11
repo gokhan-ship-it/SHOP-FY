@@ -3,7 +3,8 @@
   penceresi (hazır patch seti ya da "Kendi 4'lü Patch Setin": 4 patch'i müşteri seçer). Hediyeyi Shopify'daki otomatik
   "Al X Kazan Y" indirimi verir; bu dosya yalnızca müşteriyi yönlendirir. Tasarım aracı kampanya satırını
   window.KisiselHediye'den okur. snippets/kisisel-sepet.liquid içinden render edilir.
-  Tema ayarları → Hediye patch kampanyası.
+  Tema ayarları → Hediye patch kampanyası. Metinlerin varsayılanları JS'te: Liquid'deki dizgede süslü parantez ({kalan})
+  çıktı etiketini erken kapatır.
 {%- endcomment -%}
 {%- liquid
   assign hk_sw = settings.hediye_sweatshirtler
@@ -36,9 +37,9 @@
     "patchEtiket": "giftpatch",
     "kendiSet": {%- if hk_kendi != blank and hk_kendi.selected_or_first_available_variant -%}{ "urun": {{ hk_kendi.id }}, "varyant": {{ hk_kendi.selected_or_first_available_variant.id }}, "fiyat": {{ hk_kendi.selected_or_first_available_variant.price }}, "gorsel": {{ hk_kendi.featured_image | image_url: width: 400 | json }} }{%- else -%}null{%- endif -%},
     "metin": {
-      "az": {{ settings.hediye_metin_az | default: '{kalan} sweatshirt daha ekle, bir patch seti hediye!' | json }},
-      "hazir": {{ settings.hediye_metin_hazir | default: '{adet} sweatshirt aldın: bir patch seti hediye!' | json }},
-      "tamam": {{ settings.hediye_metin_tamam | default: 'Hediye patch setin sepette ✓' | json }}
+      "az": {{ settings.hediye_metin_az | json }},
+      "hazir": {{ settings.hediye_metin_hazir | json }},
+      "tamam": {{ settings.hediye_metin_tamam | json }}
     }
   }
 </script>

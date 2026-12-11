@@ -18,6 +18,11 @@
   var A;
   try { A = JSON.parse(ayarEl.textContent); } catch (e) { return; }
   var ADET = Math.max(1, parseInt(A.adet, 10) || 2);
+  // Tema ayarı boşsa varsayılan metinler
+  A.metin = A.metin || {};
+  if (!A.metin.az) A.metin.az = '{kalan} sweatshirt daha ekle, bir patch seti hediye!';
+  if (!A.metin.hazir) A.metin.hazir = '{adet} sweatshirt aldın: bir patch seti hediye!';
+  if (!A.metin.tamam) A.metin.tamam = 'Hediye patch setin sepette ✓';
   var KAMPANYA = ADET + ' sweatshirt alana hediye';
 
   var sweatshirt = {};
