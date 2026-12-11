@@ -113,7 +113,9 @@ const vitrin = await p.evaluate(() => {
     duyuruLink: (() => { const a = [...document.querySelectorAll('a')].find((x) => /2 Sweatshirt Al/.test(x.textContent)); return a ? a.getAttribute('href') : null; })(),
     kartlar,
     // Koleksiyon sayfasında: başlık → ürün butonları → şerit (sayfanın en üstünde değil)
-    menu: (() => { const m = document.querySelector('[data-kp-kod-menu]'); return m ? { butonlar: [...m.children].map((x) => x.textContent + (x.getAttribute('aria-current') ? '*' : '')), baslikAltinda: m.previousElementSibling && m.previousElementSibling.matches('.collection-hero__title') } : null; })(),
+    menu: (() => { const m = document.querySelector('[data-kp-kod-menu]'); return m ? { butonlar: [...m.children].map((x) => x.textContent + (x.getAttribute('aria-current') ? '*' : '')), ikonlu: [...m.children].every((x) => { const i = x.querySelector('svg'); return !!i && i.getBoundingClientRect().width >= 20; }), baslikAltinda: m.previousElementSibling && m.previousElementSibling.matches('.collection-hero__title') } : null; })(),
+    // Kampanya şablonu (collection.kampanya): filtre, sıralama ve "Sadece kişiselleştirilebilenler" yok
+    filtresiz: !document.getElementById('main-collection-filters') && !document.getElementById('SortBy') && ![...document.querySelectorAll('[data-kp-kk-filtre]')].some((e) => e.offsetParent),
     serit: s ? { metin: s.textContent.replace(/\s+/g, ' ').trim(), menuAltinda: !!(s.previousElementSibling && s.previousElementSibling.matches('[data-kp-kod-menu]')) } : null
   };
 });
@@ -124,7 +126,8 @@ const etiketli = swKartlar.filter((k) => k.etiket === '"2 al, set hediye"' && k.
 yaz('sweatshirt kartlarında kırmızı "2 al, set hediye" etiketi', swKartlar.length >= 5 && etiketli.length === swKartlar.length, JSON.stringify(vitrin.kartlar.map((k) => [k.urun, k.etiket, k.etiketRenk])));
 const kodlu = vitrin.kartlar.filter((k) => k.kod);
 yaz('linkle gelene kartlarda "HANDE300 ile −300 TL"', kodlu.length === swKartlar.length && kodlu.every((k) => k.kod.trim() === 'HANDE300 ile −300 TL'), JSON.stringify(kodlu.map((k) => [k.urun, k.kod])));
-yaz('başlığın altında ürün butonları: Sweatshirt seçili, sonra Çanta…', !!vitrin.menu && vitrin.menu.baslikAltinda && vitrin.menu.butonlar[0] === 'Sweatshirt*' && vitrin.menu.butonlar[1] === 'Çanta' && vitrin.menu.butonlar.length >= 4, JSON.stringify(vitrin.menu));
+yaz('başlığın altında ikonlu ürün butonları: Sweatshirt seçili, sonra Çanta, T-shirt…', !!vitrin.menu && vitrin.menu.baslikAltinda && vitrin.menu.ikonlu && vitrin.menu.butonlar[0] === 'Sweatshirt*' && vitrin.menu.butonlar[1] === 'Çanta' && vitrin.menu.butonlar.includes('T-shirt') && !vitrin.menu.butonlar.includes('Kıyafet'), JSON.stringify(vitrin.menu));
+yaz('Sweatshirts sayfasında filtre ve sıralama yok', vitrin.filtresiz, String(vitrin.filtresiz));
 yaz('yeşil şerit: "HANDE300 kodu eklendi." butonların altında', !!vitrin.serit && /HANDE300 kodu eklendi\. Siparişinden 300 TL düşülecek\./.test(vitrin.serit.metin) && vitrin.serit.menuAltinda, JSON.stringify(vitrin.serit));
 yaz('kırmızı etiket "Kişiselleştir" etiketiyle üst üste binmiyor', swKartlar.every((k) => !k.ustUste), JSON.stringify(swKartlar.map((k) => [k.urun, k.ustUste])));
 
