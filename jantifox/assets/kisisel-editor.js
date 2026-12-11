@@ -9789,6 +9789,9 @@
       .then(function (r) { return r.json(); })
       .then(function (sepet) {
         if (sira !== self._sepetSira) return;
+        // Önbellekle birlikte sepetteki kodlar da (musteriSepeti 5 sn bu önbelleği kullanır; kodlar okunmazsa tasarım
+        // aracı HANDE300'süz hesaplıyordu)
+        sepetKodlariniOku(sepet);
         sepetOnbellek = { zaman: Date.now(), satirlar: sepetSatirlari(sepet) };
         var gruplar = {};
         var liste = [];
