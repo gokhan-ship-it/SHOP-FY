@@ -1,0 +1,42 @@
+{
+ "tarih": "2026-12-11",
+ "karar": "Kullanıcı: A seçeneği (HANDE300 sipariş indirimine), alt tutar 1.750 TL.",
+ "neden": "Ürün indirimi olarak HANDE300, 'Al X Kazan Y' hediyesinin koşul ürünleri (2 sweatshirt) kilitli olduğu için tam 2 sweatshirt + set sepetinde uygulanmıyordu. Sipariş indirimi bu kilitten etkilenmez.",
+ "kod": "gid://shopify/DiscountCodeNode/1790500700446",
+ "once": {
+  "sinif": "PRODUCT",
+  "deger": "300 TL, siparişte bir kez (appliesOnEachItem false)",
+  "alt_tutar": null,
+  "combinesWith": {
+   "productDiscounts": true,
+   "orderDiscounts": true,
+   "shippingDiscounts": false
+  },
+  "koleksiyonlar": [
+   "gid://shopify/Collection/637117169950 Kıyafet",
+   "gid://shopify/Collection/637117432094 Şapka",
+   "gid://shopify/Collection/637787537694 Kıyafet ve Aksesuarlar",
+   "gid://shopify/Collection/651672650014 Sweatshirts",
+   "gid://shopify/Collection/654589853982 Çanta",
+   "gid://shopify/Collection/715753619742 Mini Yuvarlak Çantalar",
+   "gid://shopify/Collection/715753652510 Tüm Çantalar",
+   "gid://shopify/Collection/715753881886 Kalem Kutuları",
+   "gid://shopify/Collection/715754144030 LE KOKO COLLECTIF",
+   "gid://shopify/Collection/715754307870 Sırt Çantaları",
+   "gid://shopify/Collection/715755159838 Mini Sırt Çantaları",
+   "gid://shopify/Collection/719866560798 Hediye Tshirt",
+   "gid://shopify/Collection/721401381150 Peluş Kulaklık"
+  ]
+ },
+ "sonra": {
+  "sinif": "ORDER",
+  "deger": "300 TL",
+  "alt_tutar": "1750 TL",
+  "combinesWith": {
+   "productDiscounts": true,
+   "orderDiscounts": true,
+   "shippingDiscounts": false
+  }
+ },
+ "bilinen_eksi": "Sipariş indiriminde ürün hariç tutma yok: yalnızca patch'lerden oluşan 1.750 TL ve üstü sepette de HANDE300 kullanılabilir."
+}

@@ -1,4 +1,4 @@
-// HANDE300 (300 TL, ana ürünler) + "Patch Free for 2 Sweatshirts" (2 sweatshirt → 1 patch seti %100) birlikte mi
+// HANDE300 (2026-12-11'den beri sipariş indirimi: 300 TL, en az 1.750 TL) + "Patch Free for 2 Sweatshirts" (2 sweatshirt → 1 patch seti %100) birlikte mi
 // uygulanıyor: gerçek mağazada Shopify'ın sepet hesabı (Storefront API cartCreate; geçici sepet, ödemeye gidilmez,
 // sipariş yok, sitenin sepet çerezine dokunulmaz). Otomatik indirimler (patch adet indirimleri, Ekstra %10) de hesaba girer.
 // Çalıştırma: NODE_PATH=$(npm root -g) node test/kampanya/hande300-hediye-sepetleri.mjs [çıktı.json]
@@ -24,6 +24,9 @@ const SEPETLER = {
   'h) yalnız tote + HANDE300': { lines: [satir(V.tote)], kodlar: ['HANDE300'], ister: ['HANDE300'] },
   'i) yalnız patchler + HANDE300 (patch hariç → uygulanmamalı)': { lines: [satir(V.futbol), satir(V.harfA)], kodlar: ['HANDE300'], istemez: ['HANDE300'] },
   'k) 3 sweatshirt + set + HANDE300 (3. sweatshirt kilitli değil)': { lines: [satir(V.bejS), satir(V.maviS), satir(V.indigoS), satir(V.footballSet)], kodlar: ['HANDE300'], ister: ['hediye', 'HANDE300'] },
+  'l) yalnız 1 sweatshirt + HANDE300 (tam 1.750 TL)': { lines: [satir(V.bejS)], kodlar: ['HANDE300'], ister: ['HANDE300'] },
+  'm) 4 tekli patch + HANDE300 (bilgi: alt tutar sınırı)': { lines: [satir(V.futbol), satir(V.harfA), satir(V.harfD), satir(V.harfH)], kodlar: ['HANDE300'] },
+  'n) 5 tekli patch + HANDE300 (bilgi: alt tutar sınırı)': { lines: [satir(V.futbol, 2), satir(V.harfA), satir(V.harfD), satir(V.harfH)], kodlar: ['HANDE300'] },
   'j) 2 sweatshirt + set + HANDE300 + FIRSTORDER': { lines: [satir(V.bejS), satir(V.maviS), satir(V.footballSet)], kodlar: ['HANDE300', 'FIRSTORDER'], ister: ['hediye', 'HANDE300'] }
 };
 const SORGU = `mutation S($lines: [CartLineInput!]!, $codes: [String!]) { cartCreate(input: { lines: $lines, discountCodes: $codes }) { cart { cost { subtotalAmount { amount } totalAmount { amount } } discountCodes { code applicable } discountAllocations { discountedAmount { amount } ... on CartCodeDiscountAllocation { code } ... on CartAutomaticDiscountAllocation { title } } lines(first: 30) { nodes { quantity merchandise { ... on ProductVariant { price { amount } product { title } } } cost { totalAmount { amount } } discountAllocations { discountedAmount { amount } ... on CartCodeDiscountAllocation { code } ... on CartAutomaticDiscountAllocation { title } } } } } userErrors { message } } }`;
