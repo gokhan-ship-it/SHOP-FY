@@ -95,7 +95,10 @@ const vitrin = await p.evaluate(() => {
   const kartlar = [...document.querySelectorAll('.card-wrapper')].map((k) => {
     const a = k.querySelector('a.product-link');
     const rozet = k.querySelector('.card__badge');
+    const hap = k.querySelector('.kp-kk-rozet');
+    const ra = rozet && rozet.getBoundingClientRect(), ha = hap && hap.getBoundingClientRect();
     return {
+      ustUste: !!(ra && ha && ra.width && !(ha.right <= ra.left || ra.right <= ha.left || ha.bottom <= ra.top || ra.bottom <= ha.top)),
       urun: a ? a.getAttribute('href').split('/products/')[1].split('?')[0] : null,
       etiket: rozet ? getComputedStyle(rozet, '::before').content : null,
       etiketRenk: rozet ? getComputedStyle(rozet, '::before').backgroundColor : null,
@@ -109,7 +112,9 @@ const vitrin = await p.evaluate(() => {
     duyuru: duyuru.find((x) => /2 Sweatshirt Al/.test(x)) || duyuru[0] || null,
     duyuruLink: (() => { const a = [...document.querySelectorAll('a')].find((x) => /2 Sweatshirt Al/.test(x.textContent)); return a ? a.getAttribute('href') : null; })(),
     kartlar,
-    serit: s ? { metin: s.textContent.replace(/\s+/g, ' ').trim(), ilk: s.parentElement.id === 'MainContent' && s === s.parentElement.firstElementChild } : null
+    // Koleksiyon sayfasında: başlık → ürün butonları → şerit (sayfanın en üstünde değil)
+    menu: (() => { const m = document.querySelector('[data-kp-kod-menu]'); return m ? { butonlar: [...m.children].map((x) => x.textContent + (x.getAttribute('aria-current') ? '*' : '')), baslikAltinda: m.previousElementSibling && m.previousElementSibling.matches('.collection-hero__title') } : null; })(),
+    serit: s ? { metin: s.textContent.replace(/\s+/g, ' ').trim(), menuAltinda: !!(s.previousElementSibling && s.previousElementSibling.matches('[data-kp-kod-menu]')) } : null
   };
 });
 yaz('taslak tema açıldı, kod ayarı sayfada', vitrin.tema == TEMA && !!vitrin.ayar && vitrin.ayar.vurgu === 'HANDE300' && vitrin.ayar.kartlar.length >= 5, JSON.stringify({ tema: vitrin.tema, ayar: vitrin.ayar }));
@@ -119,7 +124,9 @@ const etiketli = swKartlar.filter((k) => k.etiket === '"2 al, set hediye"' && k.
 yaz('sweatshirt kartlarında kırmızı "2 al, set hediye" etiketi', swKartlar.length >= 5 && etiketli.length === swKartlar.length, JSON.stringify(vitrin.kartlar.map((k) => [k.urun, k.etiket, k.etiketRenk])));
 const kodlu = vitrin.kartlar.filter((k) => k.kod);
 yaz('linkle gelene kartlarda "HANDE300 ile −300 TL"', kodlu.length === swKartlar.length && kodlu.every((k) => k.kod.trim() === 'HANDE300 ile −300 TL'), JSON.stringify(kodlu.map((k) => [k.urun, k.kod])));
-yaz('yeşil şerit: "HANDE300 kodu eklendi." sayfanın en üstünde', !!vitrin.serit && /HANDE300 kodu eklendi\. Siparişinden 300 TL düşülecek\./.test(vitrin.serit.metin) && vitrin.serit.ilk, JSON.stringify(vitrin.serit));
+yaz('başlığın altında ürün butonları: Sweatshirt seçili, sonra Çanta…', !!vitrin.menu && vitrin.menu.baslikAltinda && vitrin.menu.butonlar[0] === 'Sweatshirt*' && vitrin.menu.butonlar[1] === 'Çanta' && vitrin.menu.butonlar.length >= 4, JSON.stringify(vitrin.menu));
+yaz('yeşil şerit: "HANDE300 kodu eklendi." butonların altında', !!vitrin.serit && /HANDE300 kodu eklendi\. Siparişinden 300 TL düşülecek\./.test(vitrin.serit.metin) && vitrin.serit.menuAltinda, JSON.stringify(vitrin.serit));
+yaz('kırmızı etiket "Kişiselleştir" etiketiyle üst üste binmiyor', swKartlar.every((k) => !k.ustUste), JSON.stringify(swKartlar.map((k) => [k.urun, k.ustUste])));
 
 await onizlemeCubuguGizle();
 await p.click('[data-kp-kod-serit-kapat]');
@@ -223,11 +230,14 @@ await kodYaz('HANDE300');
 await p.goto(onizleme('/products/bej-sweatshirt?kisisellestir=1'), { waitUntil: 'domcontentloaded', timeout: 60000 });
 await p.waitForFunction(() => document.documentElement.classList.contains('kp-kilit'), null, { timeout: 30000 }).catch(() => {});
 await p.waitForFunction(() => { const l = document.querySelector('[data-kp-kpanel-liste]'); return l && /HANDE300 kodu eklendi/.test(l.textContent); }, null, { timeout: 30000 }).catch(() => {});
+await p.waitForFunction(() => { const k = document.querySelector('[data-kp-alt-kod]'); return k && !k.hidden; }, null, { timeout: 15000 }).catch(() => {});
 const editor = await p.evaluate(() => ({
+  toplam: (document.querySelector('[data-kp-toplam]') || {}).textContent || null,
+  altKod: (() => { const k = document.querySelector('[data-kp-alt-kod]'); return k && !k.hidden ? k.textContent : null; })(),
   liste: [...document.querySelectorAll('[data-kp-kpanel-liste] li')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()),
   ust: (document.querySelector('[data-kp-serit-sol]') || {}).textContent || null
 }));
-yaz('tasarım aracı: kampanya listesinde "HANDE300 kodu eklendi −300 TL"', editor.liste.some((x) => /HANDE300 kodu eklendi\s*−\s*300/.test(x)), JSON.stringify(editor));
+yaz('tasarım aracı: fiyat 1.450 TL, altında "✓ HANDE300 kodu eklendi"; listede −300 TL', /1\.450 TL/.test(editor.toplam || '') && editor.altKod === '✓ HANDE300 kodu eklendi' && editor.liste.some((x) => /HANDE300 kodu eklendi\s*−\s*300/.test(x)), JSON.stringify(editor));
 
 // Temizlik
 await p.goto(onizleme('/'), { waitUntil: 'domcontentloaded', timeout: 60000 });
