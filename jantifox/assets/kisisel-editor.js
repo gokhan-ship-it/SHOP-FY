@@ -41,6 +41,8 @@
   // pencerede görünür kalır
   var TEK_PATCH_YAKIN = 10;
   var TEK_PATCH_NOTU = 'Bu çantaya tek patch takılır.';
+  // Alan başına tek patch'lik ürün (harita.alan_basina_tek_patch, ör. peluş kulaklık: her kulağa bir patch)
+  var ALAN_TEK_NOTU = 'Her alana tek patch takılır.';
   var labOnbellek = {};
 
   function renkLab(kod) {
@@ -1269,6 +1271,14 @@
       this.hazirSetHarita = {};
       this.aksesuarlar = [];
     }
+    // Alan başına tek patch: alan sayısından çok patch'li hazır set ve aksesuar (Velcro'yu kaplar) yok
+    if (this.alanBasinaTek) {
+      var alanSayisi = this.alanlar.length;
+      this.hazirSetler = this.hazirSetler.filter(function (s) { return s.patchler.length <= alanSayisi; });
+      this.hazirSetHarita = {};
+      this.hazirSetler.forEach(function (s) { self.hazirSetHarita[s.id] = s; });
+      this.aksesuarlar = [];
+    }
     this.aksesuarHarita = {};
     this.aksesuarlar.forEach(function (a) { self.aksesuarHarita[a.id] = a; });
     this.aksModelleri = {};
@@ -1337,6 +1347,11 @@
     // sınırı yok, patch Velcro'nun ortasına takılır. Hazır set ve aksesuar yok.
     this.tekPatch = harita.tek_patch === true;
     if (this.tekPatch) this.metinSiniri = 1;
+    // Alan başına tek patch (harita.alan_basina_tek_patch, ör. peluş kulaklık): her alana bir harf, bir rakam ya da bir
+    // ikon; boyut sınırı yok, patch alanın ortasına takılır (sığma dairesi tek patch'teki gibi büyük).
+    this.alanBasinaTek = !this.tekPatch && harita.alan_basina_tek_patch === true;
+    // Editör açılışta alana yakınlaşır; harita.acilista_yakinlasma: false ise tüm ürün görünür açılır
+    this.acilistaYakin = harita.acilista_yakinlasma !== false;
     var W = Number(ham.gorsel.en);
     var H = Number(ham.gorsel.boy);
 
@@ -1406,7 +1421,7 @@
       };
       // Tek patch'te sığma denetimi Velcro'yla aynı merkezli büyük dairede yapılır (en büyük patch döndürülse de sığar,
       // patch ortaya yerleşir); önizlemede alan çizgisi Velcro'nun kendisi (cizim)
-      if (self.tekPatch) {
+      if (self.tekPatch || self.alanBasinaTek) {
         var c = merkez(alan.sekil);
         var k = kutu(alan.sekil);
         alan.cizim = alan.sekil;
@@ -1437,6 +1452,29 @@
       }
     }
     return en;
+  };
+
+  // Alan başına tek patch: noktaya merkezi en yakın alanın sırası
+  Model.prototype.enYakinAlanSirasi = function (x, y) {
+    var en = -1;
+    var enU = Infinity;
+    for (var i = 0; i < this.alanlar.length; i++) {
+      var c = merkez(this.alanlar[i].cizim || this.alanlar[i].sekil);
+      var u = (c[0] - x) * (c[0] - x) + (c[1] - y) * (c[1] - y);
+      if (u < enU) {
+        enU = u;
+        en = i;
+      }
+    }
+    return en;
+  };
+
+  // Alan başına tek patch: iki şekil aynı alanda mı (merkezlerine en yakın alan aynı). Bayrak yoksa hep false.
+  Model.prototype.ayniAlanda = function (s1, s2) {
+    if (!this.alanBasinaTek) return false;
+    var a = merkez(s1);
+    var b = merkez(s2);
+    return this.enYakinAlanSirasi(a[0], a[1]) === this.enYakinAlanSirasi(b[0], b[1]);
   };
 
   Model.prototype.alanBul = function (tip) {
@@ -1725,6 +1763,7 @@
     alan = alan || this.m.alanBul('letter');
     var c0 = alan ? merkez(alan.sekil) : [this.m.Wcm / 2, this.m.Hcm / 2];
     if (!alan || adet === 0) return { satir: adet === 0 ? 1 : 0, merkez: c0 };
+    if (this.m.alanBasinaTek && adet > 1) return { satir: 0, merkez: c0 };
     aci = aciNormal(aci);
     var anahtar = JSON.stringify([olculer.map(function (o) { return [o.en, o.boy, o.k ? o.k.n : 0]; }), aci, alan.id]);
     this._isimYeri = this._isimYeri || {};
@@ -1950,20 +1989,50 @@
 
   // Bir grubun (isim ya da tek patch) tüm parçaları geçerli mi?
   Yerlesim.prototype.grupGecerli = function (grupParcalari, digerleri) {
+    var m = this.m;
     for (var i = 0; i < grupParcalari.length; i++) {
       var p = grupParcalari[i];
       if (!this.alanaUygun(p.sekil, p.tip)) return false;
+      // Alan başına tek patch: grubun iki parçası da aynı alanda olamaz
+      if (m.alanBasinaTek) for (var k = 0; k < i; k++) if (m.ayniAlanda(p.sekil, grupParcalari[k].sekil)) return false;
       for (var j = 0; j < digerleri.length; j++) {
         if (cakisir(p.sekil, digerleri[j].sekil, -this.m.ayar.cakismaTol)) return false;
+        if (m.alanBasinaTek && m.ayniAlanda(p.sekil, digerleri[j].sekil)) return false;
       }
     }
     return true;
+  };
+
+  // Alan başına tek patch: grup, hedefe en yakın boş alanın ortasına (grubun merkezi alanın merkezine) taşınır
+  Yerlesim.prototype.alanOrtasiAra = function (grupParcalari, digerleri, hedefDx, hedefDy) {
+    var m = this.m;
+    var tip = alanTipi(grupParcalari[0].tip);
+    var gx = 0;
+    var gy = 0;
+    grupParcalari.forEach(function (p) {
+      var c = merkez(p.sekil);
+      gx += c[0] / grupParcalari.length;
+      gy += c[1] / grupParcalari.length;
+    });
+    var hx = gx + hedefDx;
+    var hy = gy + hedefDy;
+    var adaylar = m.alanlar.filter(function (a) { return a.tipler.indexOf(tip) !== -1; }).map(function (a) {
+      var c = merkez(a.cizim || a.sekil);
+      return { dx: c[0] - gx, dy: c[1] - gy, u: (c[0] - hx) * (c[0] - hx) + (c[1] - hy) * (c[1] - hy) };
+    }).sort(function (a, b) { return a.u - b.u; });
+    for (var i = 0; i < adaylar.length; i++) {
+      var d = adaylar[i];
+      var tasinmis = grupParcalari.map(function (p) { return { tip: p.tip, sekil: kaydir(p.sekil, d.dx, d.dy) }; });
+      if (this.grupGecerli(tasinmis, digerleri)) return [d.dx, d.dy];
+    }
+    return null;
   };
 
   // Hedef noktaya en yakın geçerli kaydırmayı arar (grup birlikte taşınır)
   Yerlesim.prototype.enYakin = function (grupParcalari, digerleri, hedefDx, hedefDy, adim) {
     adim = adim || 0.25;
     var m = this.m;
+    if (m.alanBasinaTek) return this.alanOrtasiAra(grupParcalari, digerleri, hedefDx, hedefDy);
     var tip = alanTipi(grupParcalari[0].tip);
     // Arama sınırı: uygun alanların kutusu (taşma toleransı kadar geniş); grubun kutusu gerçek şekillerinden
     var tol = m.ayar.tasmaTol;
@@ -2464,7 +2533,7 @@
       for (var j = i + 1; j < aktif.length; j++) {
         var a = aktif[i];
         var b = aktif[j];
-        if (a.grup === b.grup || !cakisir(a.sekil, b.sekil, -model.ayar.cakismaTol)) continue;
+        if (a.grup === b.grup || !(cakisir(a.sekil, b.sekil, -model.ayar.cakismaTol) || model.ayniAlanda(a.sekil, b.sekil))) continue;
         // Üst üste gelen iki gruptan yalnızca en son taşınan/eklenen işaretlenir (bilinmiyorsa ikisi de).
         // Ayrılmış iki harf üst üste geldiyse ikisi de işaretlenir (hangisinin üstte göründüğünden bağımsız)
         var son = t.son || [];
@@ -3003,7 +3072,7 @@
   // Yakın görünümde alanın kutusu (cm). Tek patch'lik üründe sığma dairesi (16 cm) çantadan büyük olduğundan ona göre
   // yakınlaşılmaz: Velcro'nun ortasında TEK_PATCH_YAKIN kenarlı kare
   function yakinKutu(m, a) {
-    if (!m.tekPatch || !a.cizim) return kutu(a.sekil);
+    if ((!m.tekPatch && !m.alanBasinaTek) || !a.cizim) return kutu(a.sekil);
     var c = merkez(a.cizim);
     var k = kutu(a.cizim);
     var y = Math.max(TEK_PATCH_YAKIN, k.w, k.h) / 2;
@@ -3063,6 +3132,7 @@
     var y = yakinGorunum(this.m, alt, g.width, g.height, yakin);
     this.yakin = !!yakin && y.olcek > 1.01;
     if (yakin) this.yakinlasabilir = y.olcek > 1.01;
+    else if (this.yakinlasabilir == null && !this.m.acilistaYakin) this.yakinlasabilir = yakinGorunum(this.m, alt, g.width, g.height, true).olcek > 1.01;
     this.sahne.style.width = y.genislik + '%';
     this.sahne.style.left = y.sol + '%';
     this.sahne.style.top = y.ust + '%';
@@ -3551,8 +3621,9 @@
       document.body.style.top = -this.kaydirmaY + 'px';
     }
     this.el.hidden = false;
-    // Açılışta her zaman takılabilir alana yakın (kayıtlı görünüm tercihi açılışta kullanılmaz)
-    this.sahne.gorunumAyarla(true);
+    // Açılışta takılabilir alana yakın (kayıtlı görünüm tercihi açılışta kullanılmaz); harita.acilista_yakinlasma:
+    // false ise tüm ürün görünür ("Alana yakınlaş" ile yakınlaşılır)
+    this.sahne.gorunumAyarla(this.m.acilistaYakin);
     // Kombinde sweatshirt ve Tshirt seçilmeden tasarıma geçilmez: önce Kombinini seç; seçim tamamsa (taslakta son
     // açık ekran Kombinini seç olsa da) tasarım ekranı
     var kombinIlk = this.kombin && (this.kombinSecimEksikleri().length ? 'sweat' : adim === 'sweat' ? 'ikon' : null);
@@ -4802,6 +4873,12 @@
       return false;
     }
     var yeni = { uid: yeniId(tip === 'number' ? 'r' : 'i'), tip: tip, urunId: urunId, varyantId: varyant.id, cx: c[0] + (tasima ? tasima[0] : 0), cy: hedefY + (tasima ? tasima[1] : 0) };
+    // Alan başına tek patch: boş alan yoksa eklenmez (kenara da alınmaz)
+    if (!tasima && this.m.alanBasinaTek) {
+      var dolular = this.m.alanlar.filter(function (a) { return a.tipler.indexOf(alanTipi(tip)) !== -1; }).map(function (a) { return a.ad; }).filter(Boolean);
+      this.engelBildir(ALAN_TEK_NOTU + (dolular.length ? ' ' + dolular.join(' ve ') + ' dolu.' : '') + ' ' + ad + ' için önce bir patch\'i kaldır.');
+      return false;
+    }
     // Yer yoksa yine eklenir, kenara alınır (sepete dahil)
     if (!tasima) yeni.kenar = true;
     this.t.parcalar.push(yeni);
@@ -4900,6 +4977,10 @@
     // Aksesuar ekranında kenar yok: setin hepsi sığmıyorsa eklenmez
     if (this.alt && konumlar.some(function (k) { return !k; })) {
       this.bildir(st.ad + ' seti ' + aksesuarTuru(this.secenek.aksesuar).toLocaleLowerCase('tr-TR') + ' üzerine sığmıyor.', { sure: 4000 });
+      return;
+    }
+    if (this.m.alanBasinaTek && konumlar.some(function (k) { return !k; })) {
+      this.engelBildir(ALAN_TEK_NOTU + ' ' + st.ad + ' seti boş alanlara sığmıyor. Önce bir patch\'i kaldır.');
       return;
     }
     var id = yeniId('S');
@@ -5355,6 +5436,7 @@
     var s0 = p ? d.sorunlar[p.uid] : { tur: 'tasma' };
     var ad = this.grupAdi(grup);
     if (s0.tur === 'yasak') return ad + ' takılamayan bir bölgeye geliyor.';
+    if (s0.tur === 'cakisma' && this.m.alanBasinaTek) return ad + ' dolu bir alanda. ' + ALAN_TEK_NOTU;
     if (s0.tur === 'cakisma') {
       var diger = this.grupAdi(s0.ile);
       return diger && diger !== ad ? ad + ', ' + diger + ' ile üst üste geliyor.' : ad + ' başka bir patch\'in üstüne geliyor.';
@@ -5407,7 +5489,8 @@
       : yazilar.length === 2 && yazilar[0] === yazilar[1] ? 'İki ' + self.grupAdi(adlar[0])
       : yazilar.length === 2 ? yazilar[0] + ' ve ' + yazilar[1]
       : yazilar[0] + ', ' + yazilar[1] + ' ve ' + (yazilar.length - 2) + ' patch daha';
-    var fiil = tur === 'cakisma' ? (adlar.length > 1 ? 'üst üste geliyor' : 'başka bir patch\'in üstüne geliyor')
+    var fiil = tur === 'cakisma' && this.m.alanBasinaTek ? 'aynı alanda. ' + ALAN_TEK_NOTU.replace(/\.$/, '')
+      : tur === 'cakisma' ? (adlar.length > 1 ? 'üst üste geliyor' : 'başka bir patch\'in üstüne geliyor')
       : tur === 'yasak' ? 'takılamayan bir bölgeye geliyor'
       : tur === 'tasma' ? 'alanın dışına taşıyor'
       : 'uygun yerde değil';
@@ -6252,6 +6335,21 @@
     this.bildirimEkle(b);
   };
 
+  // Alan başına tek patch reddi: sıradaki kampanya bildirimlerinin arkasında beklemez, hemen gösterilir
+  Editor.prototype.engelBildir = function (metin) {
+    var simdi = this.bildirimSimdiki;
+    this.bildir(metin, { sure: 4500 });
+    var sira = this.bildirimSirasi;
+    if (!simdi || simdi.metin === metin || !sira) return;
+    for (var i = 0; i < sira.length; i++) {
+      if (sira[i].metin === metin) {
+        sira.unshift(sira.splice(i, 1)[0]);
+        break;
+      }
+    }
+    this.bildirimBitir(simdi, true);
+  };
+
   Editor.prototype.bildirimEylemi = function () {
     var b = this.bildirimSimdiki;
     var fn = b && b.eylem ? b.eylem.fn : null;
@@ -6730,6 +6828,19 @@
     return this.alt ? this.secenek.ana : this;
   };
 
+  // Alan başına tek patch: patch takılmamış alan sayısı ("N patch daha ekle" teşviki için). Bayraksız üründe null.
+  Editor.prototype.bosAlanSayisi = function () {
+    var m = this.m;
+    if (!m.alanBasinaTek || !this.durum) return null;
+    var dolu = {};
+    this.durum.parcalar.forEach(function (p) {
+      if (p.kenar || !p.sekil) return;
+      var c = merkez(p.sekil);
+      dolu[m.enYakinAlanSirasi(c[0], c[1])] = true;
+    });
+    return Math.max(0, m.alanlar.length - Object.keys(dolu).length);
+  };
+
   Editor.prototype.kampanyaGuncelle = function () {
     var kok = this.kok();
     if (!kok || !kok.kart.sepetKalemleri) return;
@@ -6797,7 +6908,7 @@
     // Kombinde tutar eşikli kampanyalar uygulanmaz (kombinEsiksiz): şeritte de yok
     var esikler = kok && !kok.kombin ? kok.m.ayar.kampanyaEsikleri : [];
     var kural = kurallariOku();
-    var d = k && !k.hata ? seritDurumu(k, kural ? kural.merdiven : [], esikler, kok ? ornekPatchFiyati(kok.m) : null, kok ? enUcuzPatchFiyati(kok.m) : null, !!(kok && kok.m.tekPatch)) : null;
+    var d = k && !k.hata ? seritDurumu(k, kural ? kural.merdiven : [], esikler, kok ? ornekPatchFiyati(kok.m) : null, kok ? enUcuzPatchFiyati(kok.m) : null, !!(kok && kok.m.tekPatch), kok ? kok.bosAlanSayisi() : null) : null;
     this.kampanyaDurumu = d;
     var goster = !!d && this.adim !== 'ozet' && !!(d.sol || d.sag || d.duraklar.length);
     serit.hidden = !goster;
@@ -7337,8 +7448,8 @@
         aktif.sonGecerli = a2;
         return;
       }
-      // Tek patch'lik üründe patch Velcro'nun ortasında sabit (döndürülebilir, taşınmaz)
-      if (self.m.tekPatch) return;
+      // Tek patch'lik (ya da alan başına tek patch'lik) üründe patch Velcro'nun ortasında sabit (döndürülebilir, taşınmaz)
+      if (self.m.tekPatch || self.m.alanBasinaTek) return;
       var d = cmCevir(e.clientX - aktif.x, e.clientY - aktif.y);
       if (!aktif.hareket && Math.abs(e.clientX - aktif.x) + Math.abs(e.clientY - aktif.y) < 3) return;
       if (!aktif.hareket) {
@@ -8252,7 +8363,9 @@
   // Kampanya şeridi (saf hesap), iki satır: 1) kazanılan toplam, 2) tek somut eylem ve sonucu.
   // Duraklar: adet basamakları (öğrenilen) + tutar eşikleri (ayarlar). Sıradaki hedeflerden daha az harcama gerektireni.
   // tekPatchli: tek patch'lik ürün (mini çanta); bu tasarıma ikinci patch eklenemez, "N patch daha ekle" önerilmez.
-  function seritDurumu(k, merdiven, esikler, ornekFiyat, enUcuz, tekPatchli) {
+  // bosAlan: alan başına tek patch'lik üründe boş alan sayısı (yoksa null); bundan fazla patch gerektiren teşvik önerilmez.
+  function seritDurumu(k, merdiven, esikler, ornekFiyat, enUcuz, tekPatchli, bosAlan) {
+    var sigar = function (n) { return bosAlan == null || n <= bosAlan; };
     var aktif = k.aktif || {};
     var adlar = Object.keys(aktif);
     var var_ = function (ad) { return adlar.indexOf(kampanyaAdi(ad)) !== -1; };
@@ -8283,7 +8396,7 @@
         n = sonrakiAdet.k - k.uygunAdet;
         yeni = indirim - simdikiAdet + sonrakiAdet.tutar;
       }
-      if (n != null && yeni > indirim) {
+      if (n != null && yeni > indirim && sigar(n)) {
         secenekler.push({
           maliyet: ornekFiyat ? n * ornekFiyat : 0,
           metin: n + ' patch daha ekle, ' + (indirim > 0 ? 'indirimin ' + paraBicimle(yeni) + ' olsun' : paraBicimle(yeni) + ' indirim kazan'),
@@ -8300,7 +8413,7 @@
       var yuzde = yuzdeYazisi(esik.ad);
       var tekPatch = enUcuz || ornekFiyat;
       var birPatch = k.ekler && k.ekler['+1'];
-      if (!tekPatchli && tekPatch && kalan <= tekPatch && (!birPatch || (birPatch.aktif && birPatch.aktif[esik.ad]))) {
+      if (!tekPatchli && sigar(1) && tekPatch && kalan <= tekPatch && (!birPatch || (birPatch.aktif && birPatch.aktif[esik.ad]))) {
         secenekler.push({
           maliyet: tekPatch,
           metin: '1 patch daha ekle, tüm siparişe ' + (yuzde ? yuzde + ' indirim gelsin' : 'indirim gelsin'),
