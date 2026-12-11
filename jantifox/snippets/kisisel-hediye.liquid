@@ -116,6 +116,13 @@
   .card-wrapper:has(a.product-link[href*="/products/{{ p.handle }}?"]) .card__badge::before
   {%- unless forloop.last -%},{%- endunless -%}
   {%- endfor %} { content: "{{ hk_etiket }}"; display: inline-block; padding: .4rem .9rem; border-radius: 999px; background: #b3141b; color: #fff; font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
+  {%- comment -%} "Kişiselleştir" etiketli kartlarda (kisisel-koleksiyon) temanın etiketi sağ üste alınıyor; dar mobil kartta
+  ikisi üst üste biniyordu: kırmızı etiket sol üstte, "Kişiselleştir" etiketinin altında {%- endcomment -%}
+  {%- for p in hk_sw.products %}
+  .card-wrapper:has(a.product-link[href$="/products/{{ p.handle }}"]) .kp-kk-isaretli .card__badge,
+  .card-wrapper:has(a.product-link[href*="/products/{{ p.handle }}?"]) .kp-kk-isaretli .card__badge
+  {%- unless forloop.last -%},{%- endunless -%}
+  {%- endfor %} { top: 4rem !important; left: 1rem !important; right: auto !important; }
 </style>
 {%- endif -%}
 <script src="{{ 'kisisel-hediye.js' | asset_url }}" defer="defer"></script>

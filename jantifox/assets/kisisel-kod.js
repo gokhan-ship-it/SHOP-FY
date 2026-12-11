@@ -3,8 +3,9 @@
  * - Sepet çekmecesinde (toplamların üstü) ve sepet sayfasında "İndirim kodu" kutusu. Kod sepete /cart/update.js ile
  *   yazılır; Shopify ödemede de aynı kodu uygular. Sepetteki kodlar kutunun altında: uygulandıysa "✓ KOD kodu eklendi",
  *   uygulanmıyorsa (yanlış kod ya da alt tutar / ürün koşulu) "KOD: sepetine şu an uygulanmıyor"; ikisinde de Kaldır.
- * - Vurgulanan kod (tema ayarı, ör. influencer kodu HANDE300) sepetteyse: sayfanın üstünde yeşil şerit (oturumda
- *   kapatılabilir) ve seçilen koleksiyonun ürün kartlarında "KOD ile −tutar". Influencer linki
+ * - Vurgulanan kod (tema ayarı, ör. influencer kodu HANDE300) sepetteyse: yeşil şerit (oturumda kapatılabilir;
+ *   koleksiyon sayfasında başlığın altında, diğer sayfalarda en üstte), koleksiyon sayfalarında başlığın altında ana ürün
+ *   butonları (tema ayarındaki menü) ve seçilen koleksiyonun ürün kartlarında "KOD ile −tutar". Influencer linki
  *   (jantifox.com/discount/KOD) kodu sepete sepet boşken bile yazar.
  * - Kod değişince 'kisisel:sepet-degisti' yayınlanır (tasarım aracı fiyatı sepetteki kodlarla yeniden hesaplar).
  */
@@ -19,6 +20,8 @@
   var TUTAR = String(A.tutar || '').trim();
   var kartlar = {};
   (A.kartlar || []).forEach(function (h) { kartlar[String(h)] = true; });
+  // Koleksiyon sayfalarında başlığın altında ana ürün butonları (tema ayarındaki menü)
+  var MENU = (A.menu || []).filter(function (l) { return l && l.ad && l.url; });
   var SERIT_ANAHTARI = 'kp-kod-serit-kapali';
 
   var sepet = null;
@@ -49,7 +52,7 @@
   }
   // Bizim ve hediye uyarısının (kisisel-hediye) düğümleri: bunlar değişince sepet yeniden okunmaz. İki betik birbirinin
   // yazdığını "sepet değişti" sanırsa sonsuz cart.js döngüsü kurulur
-  var BIZIM = '[data-kp-kod], [data-kp-kod-serit], [data-kp-kod-kart], [data-kp-hediye-serit]';
+  var BIZIM = '[data-kp-kod], [data-kp-kod-serit], [data-kp-kod-kart], [data-kp-kod-menu], [data-kp-hediye-serit]';
   function kendiDugumu(n) {
     return n.nodeType !== 1 || !n.closest || !!n.closest(BIZIM);
   }
@@ -293,6 +296,29 @@
   var seritKapali = false;
   try { seritKapali = sessionStorage.getItem(SERIT_ANAHTARI) === buyuk(VURGU); } catch (e) { /* depolama kapalı */ }
 
+  // Koleksiyon sayfası: şerit ve butonlar başlığın altında (sayfanın en üstünde değil); başka sayfada şerit en üstte
+  function koleksiyonBasligi() {
+    return document.querySelector('.collection-hero .collection-hero__title');
+  }
+
+  function menuCiz() {
+    var baslik = koleksiyonBasligi();
+    var mevcut = document.querySelector('[data-kp-kod-menu]');
+    if (!vurguVar() || !MENU.length || !baslik) {
+      if (mevcut) mevcut.remove();
+      return;
+    }
+    if (mevcut) return;
+    var n = document.createElement('nav');
+    n.className = 'kp-kod-menu';
+    n.setAttribute('data-kp-kod-menu', '');
+    n.setAttribute('aria-label', 'Ürünler');
+    n.innerHTML = MENU.map(function (l) {
+      return '<a class="kp-kod-menu__dugme" href="' + kacis(l.url) + '"' + (l.aktif ? ' aria-current="page"' : '') + '>' + kacis(l.ad) + '</a>';
+    }).join('');
+    baslik.insertAdjacentElement('afterend', n);
+  }
+
   function seritCiz() {
     var goster = vurguVar() && !seritKapali && !sepetSayfasi();
     var mevcut = document.querySelector('[data-kp-kod-serit]');
@@ -301,8 +327,9 @@
       return;
     }
     if (mevcut) return;
+    var baslik = koleksiyonBasligi();
     var ana = document.getElementById('MainContent') || document.querySelector('main');
-    if (!ana) return;
+    if (!baslik && !ana) return;
     var s = document.createElement('div');
     s.className = 'kp-kod-serit';
     s.setAttribute('data-kp-kod-serit', '');
@@ -310,7 +337,12 @@
     s.innerHTML = ETIKET + '<p class="kp-kod-serit__metin"><strong>' + kacis(buyuk(VURGU)) + ' kodu eklendi.</strong><br>' +
       (TUTAR ? 'Siparişinden ' + kacis(TUTAR) + ' düşülecek.' : 'İndirimin sepette düşülecek.') + '</p>' +
       '<button type="button" class="kp-kod-serit__kapat" data-kp-kod-serit-kapat aria-label="Kapat">×</button>';
-    ana.insertBefore(s, ana.firstChild);
+    if (baslik) {
+      s.classList.add('kp-kod-serit--koleksiyon');
+      (document.querySelector('[data-kp-kod-menu]') || baslik).insertAdjacentElement('afterend', s);
+    } else {
+      ana.insertBefore(s, ana.firstChild);
+    }
   }
 
   function urunHandle(href) {
@@ -343,6 +375,7 @@
 
   function ciz() {
     kutulariCiz();
+    menuCiz();
     seritCiz();
     kartlariCiz();
   }

@@ -5698,3 +5698,21 @@ html.kp-kilit body {
 .kp-kombin-galeri__ok--ileri {
   right: 0.8rem;
 }
+
+/* Alt çubuk: fiyatın altında sepetteki indirim kodu (ör. "✓ HANDE300 kodu eklendi"); uygulanmıyorsa gri */
+.kp-editor .kp-alt__fiyat .kp-alt__kod {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1d7a46;
+  white-space: normal;
+}
+.kp-editor .kp-alt__fiyat .kp-alt__kod--bekliyor {
+  font-weight: 500;
+  color: var(--kp-ikincil);
+}
+.kp-editor .kp-alt__fiyat .kp-alt__kod[hidden] {
+  display: none;
+}

@@ -3528,6 +3528,8 @@
       '</div>' +
       (this.alt ? '<button type="button" class="btn kp-alt__vazgec" data-kp-vazgec>Vazgeç</button>' : '') +
       '<button type="button" class="kp-alt__fiyat" data-kp-fiyat-ac aria-haspopup="dialog"><span>Toplam</span><strong data-kp-toplam></strong>' +
+      // Sepetteki indirim kodu (ör. influencer linkiyle gelen HANDE300): fiyatın altında sürekli görünür
+      (this.alt ? '' : '<small class="kp-alt__kod" data-kp-alt-kod hidden></small>') +
       '<small class="kp-indirim-notu">İndirimler sepette uygulanır</small></button>' +
       (this.alt
         ? '<button type="button" class="btn btn-primary kp-alt__ileri kp-alt__ileri--marka" data-kp-ileri>Düz ekle</button>'
@@ -4248,7 +4250,31 @@
       : '<span class="kp-alt__yeni">' + paraBicimle(liste) + '</span>';
     if (el.innerHTML !== html) el.innerHTML = html;
     this.el.querySelectorAll('.kp-alt__fiyat .kp-indirim-notu').forEach(function (n) { n.hidden = !(k && k.hata); });
+    var kodEl = this.el.querySelector('[data-kp-alt-kod]');
+    if (kodEl) {
+      var ks = this.kombin ? null : kodSatiri(k);
+      var kodMetin = ks ? ks.metin : '';
+      if (kodEl.textContent !== kodMetin) kodEl.textContent = kodMetin;
+      kodEl.classList.toggle('kp-alt__kod--bekliyor', !!(ks && !ks.uygulandi));
+      kodEl.hidden = !ks;
+    }
   };
+
+  // Alt çubuktaki kod satırı. Sipariş kodu (HANDE300) tasarımın satırlarına sepet tutarıyla orantılı düşer; bu yüzden
+  // etiketteki tutar kodun tamamı olmayabilir: burada tutarsız, yalnızca "KOD kodu eklendi" (kodun tamamı kampanya
+  // panelinde). Kod sepette ama bu sepete uygulanmıyorsa (alt tutar) gri: ne zaman düşeceği.
+  function kodSatiri(k) {
+    if (!sepetKodlari.length || !k || k.hata) return null;
+    var aktif = k.aktif || {};
+    var uygulanan = [];
+    Object.keys(aktif).forEach(function (ad) {
+      if (aktif[ad] > 0 && kodMu(ad) && uygulanan.indexOf(kodAnahtari(ad)) === -1) uygulanan.push(kodAnahtari(ad));
+    });
+    if (uygulanan.length) return { uygulandi: true, metin: '✓ ' + uygulanan.join(', ') + (uygulanan.length > 1 ? ' kodları eklendi' : ' kodu eklendi') };
+    var kod = kodAnahtari(sepetKodlari[0]);
+    var b = kodBilgisi[kod] || {};
+    return { uygulandi: false, metin: b.enAz > 0 ? 'Sepetin ' + paraBicimle(b.enAz) + ' olunca ' + kod + ' düşer' : kod + ' sepetinde · koşulu sağlanınca düşer' };
+  }
 
   // Aksesuar ekranının toplamı: tüm tasarım (çanta + patch'ler + bu aksesuar ve üzerindekiler)
   Editor.prototype.altToplamCiz = function (f) {
