@@ -1,0 +1,17 @@
+{
+  "tarih": "2026-12-11",
+  "neden": "Kullanıcı: influencer linki sweatshirt'leri açsın; kısa link oluştur.",
+  "islem": "urlRedirectCreate",
+  "once": "/hande adresi 404, '/hande' ile başlayan yönlendirme yoktu",
+  "sonra": {
+    "id": "gid://shopify/UrlRedirect/574645633310",
+    "path": "/hande",
+    "target": "/discount/HANDE300?redirect=/collections/tum-urunler-sweatshirt-haric-copy"
+  },
+  "dogrulama": [
+    "jantifox.com/hande, /HANDE, /Hande -> 200, Sweatshirts koleksiyonu (5 sweatshirt), sepette HANDE300 (boş sepette applicable=false)",
+    "www.jantifox.com/hande -> 301 aynı hedefe",
+    "/hande + 1 Mavi Sweatshirt (cart/add.js, sipariş yok): ara toplam 1.750, toplam 1.450, HANDE300 applicable=true"
+  ],
+  "geri_alma": "Shopify admin > Online Mağaza > Navigasyon > URL yönlendirmeleri > /hande satırını sil (ya da urlRedirectDelete). Hedef aynı yerden değiştirilebilir; paylaşılan link değişmez."
+}
