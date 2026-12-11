@@ -1769,7 +1769,7 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "2 sweatshirt alana patch seti hediye. Hediyeyi Shopify'daki otomatik indirim verir; bu ayarlar yalnızca sepetteki uyarıyı, hediye seçim penceresini ve tasarım aracındaki kampanya satırını yönetir. Kampanya bitince indirimi kapatın ve bu ayarı da kapatın."
+        "content": "2 sweatshirt al, patch seti hediye. Hediyeyi Shopify'daki otomatik indirim verir; bu ayarlar yalnızca sepetteki uyarıyı, hediye seçim penceresini ve tasarım aracındaki kampanya satırını yönetir. Kampanya bitince indirimi kapatın ve bu ayarı da kapatın."
       },
       {
         "type": "checkbox",
@@ -1836,6 +1836,48 @@
         "id": "hediye_metin_tamam",
         "label": "Hediye sepette metni",
         "default": "Hediye patch setin sepette ✓"
+      },
+      {
+        "type": "text",
+        "id": "hediye_kart_etiket",
+        "label": "Sweatshirt kartlarındaki etiket",
+        "info": "Sayılan sweatshirt'lerin kartlarında sol üstte kırmızı etiket. Boşsa gösterilmez.",
+        "default": "2 al, set hediye"
+      }
+    ]
+  },
+  {
+    "name": "İndirim kodu",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Sepette indirim kodu kutusu ve influencer linkiyle gelen müşteriye kod bildirimi. Influencer linki jantifox.com/discount/KOD kodu müşterinin sepetine yazar (sepet boşken bile); kısa link Online Mağaza → Navigasyon → URL yönlendirmeleri'nde (ör. /hande)."
+      },
+      {
+        "type": "checkbox",
+        "id": "kod_kutusu",
+        "label": "Sepette indirim kodu kutusu",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "kod_vurgu",
+        "label": "Linkle gelene gösterilen kod",
+        "info": "Bu kod müşterinin sepetindeyse sayfanın üstünde yeşil şerit ve seçilen koleksiyonun kartlarında indirim yazısı çıkar. Boşsa gösterilmez.",
+        "default": "HANDE300"
+      },
+      {
+        "type": "text",
+        "id": "kod_vurgu_tutar",
+        "label": "Kodun indirimi",
+        "info": "Şeritte ve kartlarda yazar, ör. 300 TL.",
+        "default": "300 TL"
+      },
+      {
+        "type": "collection",
+        "id": "kod_vurgu_kartlar",
+        "label": "Kartlarında indirim yazısı çıkan koleksiyon",
+        "info": "Boşsa Sweatshirts."
       }
     ]
   }

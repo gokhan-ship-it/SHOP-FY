@@ -1,6 +1,7 @@
 {%- comment -%}
-  "2 sweatshirt alana patch seti hediye" kampanyası: sepet çekmecesinde / sepet sayfasında uyarı ve hediye seçim
-  penceresi (hazır patch seti ya da "Kendi 4'lü Patch Setin": 4 patch'i müşteri seçer). Hediyeyi Shopify'daki otomatik
+  "2 sweatshirt al, patch seti hediye" kampanyası: sepet çekmecesinde / sepet sayfasında uyarı (1 sweatshirt varken
+  "Aynısından 1 tane daha" ve "Farklı bir sweatshirt seç"), hediye seçim penceresi (hazır patch seti ya da "Kendi 4'lü
+  Patch Setin": 4 patch'i müşteri seçer) ve sweatshirt kartlarında "2 al, set hediye" etiketi. Hediyeyi Shopify'daki otomatik
   "Al X Kazan Y" indirimi verir; bu dosya yalnızca müşteriyi yönlendirir. Tasarım aracı kampanya satırını
   window.KisiselHediye'den okur. snippets/kisisel-sepet.liquid içinden render edilir.
   Tema ayarları → Hediye patch kampanyası. Metinlerin varsayılanları JS'te: Liquid'deki dizgede süslü parantez ({kalan})
@@ -31,6 +32,7 @@
     "indirim": {{ settings.hediye_indirim | default: 'Patch Free for 2 Sweatshirts' | strip | json }},
     "sweatshirtler": [{%- for p in hk_sw.products -%}{{ p.id }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],
     "sweatshirtUrl": {{ hk_sw.url | json }},
+    "sweatshirtKoleksiyon": {{ hk_sw.handle | json }},
     "setler": [{%- for p in hk_set.products -%}{{ p.id }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],
     "setKoleksiyon": {{ hk_set.handle | json }},
     "patchKoleksiyon": {{ hk_patch.handle | json }},
@@ -50,6 +52,12 @@
   .kp-hediye-serit__metin { flex: 1; font-weight: 600; }
   .kp-hediye-serit__metin a { color: inherit; text-decoration: underline; font-weight: 500; }
   .kp-hediye-serit__buton { flex: none; padding: 8px 14px; border: 0; border-radius: 999px; background: #111; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .kp-hediye-serit--dugmeli { flex-wrap: wrap; }
+  .kp-hediye-serit__dugmeler { display: flex; flex-basis: 100%; gap: 8px; }
+  .kp-hediye-serit__dugmeler > button { flex: 1; min-height: 44px; padding: 8px 10px; line-height: 1.25; }
+  .kp-hediye-serit__ikincil { border: 1.5px solid #111; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .kp-hediye-serit button:disabled { opacity: .5; cursor: default; }
+  .kp-hediye-serit__hata { flex-basis: 100%; margin: 0; color: #8a1c14; font-size: 12px; font-weight: 600; }
   .cart-drawer .kp-hediye-serit { margin: 0 0 12px; }
   html.kp-hediye-acik, html.kp-hediye-acik body { overflow: hidden; }
   .kp-hediye-secim { position: fixed; inset: 0; z-index: 2147482500; display: flex; align-items: flex-end; justify-content: center; font-size: 14px; color: #111; }
@@ -85,6 +93,30 @@
   .kp-hediye-secim__hata:empty { display: none; }
   .kp-hediye-secim button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
   .kp-hediye-satir .kp-kampanya-satir > span:first-child { font-weight: 600; }
+  /* Farklı bir sweatshirt seç */
+  .kp-sw-liste { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .kp-sw-satir { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 8px 12px 8px 8px; border: 1.5px solid #e5e5e5; border-radius: 12px; color: #111; text-decoration: none; }
+  .kp-sw-satir:hover { border-color: #999; }
+  .kp-sw-satir img { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #f6f4f1; }
+  .kp-sw-satir__metin { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+  .kp-sw-satir__ad { font-size: 14px; font-weight: 600; }
+  .kp-sw-satir__etiket { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #f2f2f2; color: #5c5c5c; font-size: 10px; font-weight: 600; vertical-align: 2px; }
+  .kp-sw-satir__fiyat { font-size: 12px; }
+  .kp-sw-satir__fiyat s { margin-right: 6px; color: #8a8f98; }
+  .kp-sw-satir__git { flex: none; font-size: 12px; font-weight: 600; }
+  .kp-sw-not { margin: 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); color: #5c5c5c; font-size: 12px; line-height: 1.4; }
+  .kp-sw-satir:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 </style>
+{%- comment -%} Kart etiketi: temanın kart dosyasına dokunmadan, ürün bağlantısından (CSS :has) {%- endcomment -%}
+{%- assign hk_etiket = settings.hediye_kart_etiket | default: '' | strip | replace: '\', '' | replace: '"', '' | replace: '<', '' -%}
+{%- if hk_etiket != blank -%}
+<style>
+  {%- for p in hk_sw.products %}
+  .card-wrapper:has(a.product-link[href$="/products/{{ p.handle }}"]) .card__badge::before,
+  .card-wrapper:has(a.product-link[href*="/products/{{ p.handle }}?"]) .card__badge::before
+  {%- unless forloop.last -%},{%- endunless -%}
+  {%- endfor %} { content: "{{ hk_etiket }}"; display: inline-block; padding: .4rem .9rem; border-radius: 999px; background: #b3141b; color: #fff; font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
+</style>
+{%- endif -%}
 <script src="{{ 'kisisel-hediye.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}

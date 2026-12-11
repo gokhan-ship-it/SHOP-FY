@@ -1,0 +1,100 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "Header",
+  "type": "header",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "announcement_hediye2sw": {
+          "type": "announcement",
+          "settings": {
+            "text": "2 Sweatshirt Al, 4'lü Patch Seti Hediye!",
+            "icon": "none",
+            "link": "shopify://collections/tum-urunler-sweatshirt-haric-copy"
+          }
+        },
+        "announcement_YeLhwR": {
+          "type": "announcement",
+          "settings": {
+            "text": "5000 TL üzeri sepet tutarına ekstra 10% indirim",
+            "icon": "none",
+            "link": ""
+          }
+        },
+        "announcement_KB9DyT": {
+          "type": "announcement",
+          "settings": {
+            "text": "İlk Siparişinize Özel \"FIRSTORDER\" kodu ile%10 İndirim!",
+            "icon": "none",
+            "link": ""
+          }
+        },
+        "announcement_8nh8md": {
+          "type": "announcement",
+          "settings": {
+            "text": "1500TL Üzeri Kargo Ücretsiz!",
+            "icon": "none",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "announcement_hediye2sw",
+        "announcement_YeLhwR",
+        "announcement_KB9DyT",
+        "announcement_8nh8md"
+      ],
+      "settings": {
+        "announcement_width": "normal",
+        "announcement_height": "normal",
+        "show_border": false,
+        "show_arrows": true,
+        "auto_rotate": true,
+        "change_slides_speed": 4,
+        "animation_slides": "loop",
+        "bg_color": "#000000",
+        "text_color": "#ffffff"
+      }
+    },
+    "header": {
+      "type": "header",
+      "custom_css": [
+        ".header__inline-menu li a {text-transform: uppercase;}"
+      ],
+      "settings": {
+        "section_width": "container-fluid",
+        "logo_position": "middle-left-center",
+        "logo": "shopify://shop_images/jantifox-color_b0388920-c9a4-4803-9cdf-ffe09da1892d.svg",
+        "logo_width": 160,
+        "logo_width_mobile": 150,
+        "menu": "main-menu-aksesuar",
+        "sticky_header_type": "always",
+        "show_line_separator": true,
+        "enable_country_selector": true,
+        "enable_country_flag": true,
+        "enable_country_name": false,
+        "enable_language_selector": true,
+        "transparent_header": false,
+        "text_color_transparent_header": "#ffffff",
+        "logo_light": "shopify://shop_images/jantifox-white_9a21bd1e-9172-47f8-92d3-ac0db7491d9e.svg",
+        "mobile_logo_position": "center",
+        "margin_bottom": 0,
+        "padding_top": 16,
+        "padding_bottom": 16
+      }
+    }
+  },
+  "order": [
+    "announcement-bar",
+    "header"
+  ]
+}

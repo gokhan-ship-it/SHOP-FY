@@ -1,7 +1,10 @@
 /*
- * "2 sweatshirt alana patch seti hediye" kampanyası (snippets/kisisel-hediye.liquid).
+ * "2 sweatshirt al, patch seti hediye" kampanyası (snippets/kisisel-hediye.liquid).
  * - Sepet çekmecesinde ve sepet sayfasında uyarı:
- *     1 sweatshirt varken  → "1 sweatshirt daha ekle, bir patch seti hediye!"
+ *     1 sweatshirt varken  → "1 sweatshirt daha ekle, bir patch seti hediye!" + [Aynısından 1 tane daha]
+ *                            [Farklı bir sweatshirt seç]. "Aynısından": sepetteki sweatshirt'ün (tasarımlıysa bütün
+ *                            grubun) adedi 1 artar. "Farklı": sweatshirt listesi; seçilen ürünün sayfası tasarım aracı
+ *                            açık gelir (?kisisellestir=1).
  *     2 sweatshirt varken  → "2 sweatshirt aldın: bir patch seti hediye!" + [Hediyeni seç]
  *     hediye uygulanınca   → "Hediye patch setin sepette ✓"
  * - Hediye seçim penceresi: hazır patch setleri ya da "Kendi 4'lü Patch Setin" (4 patch'i müşteri seçer; seçilenler
@@ -32,6 +35,7 @@
   if (A.kendiSet) setUrun[String(A.kendiSet.urun)] = true;
 
   var durum = { yuklendi: false, sweatshirt: 0, setVar: false, uygulandi: false };
+  var sonSepet = null;
   var dinleyiciler = [];
 
   function kacis(m) {
@@ -53,6 +57,7 @@
   /* ---------------- Sepet durumu ---------------- */
 
   function hesapla(sepet) {
+    sonSepet = sepet;
     var n = 0;
     var setVar = false;
     var uygulandi = false;
@@ -110,8 +115,11 @@
       return '<span class="kp-hediye-serit__ikon" aria-hidden="true">🎁</span><span class="kp-hediye-serit__metin">' + kacis(metin(A.metin.hazir, n)) + '</span>' +
         '<button type="button" class="kp-hediye-serit__buton" data-kp-hediye-sec>Hediyeni seç</button>';
     }
-    var link = A.sweatshirtUrl ? ' <a href="' + kacis(A.sweatshirtUrl) + '">Sweatshirt\'lere bak</a>' : '';
-    return '<span class="kp-hediye-serit__ikon" aria-hidden="true">🎁</span><span class="kp-hediye-serit__metin">' + kacis(metin(A.metin.az, n)) + link + '</span>';
+    var ayni = aynisiSatiri() ? '<button type="button" class="kp-hediye-serit__ikincil" data-kp-hediye-ayni>Aynısından 1 tane daha</button>' : '';
+    var baska = A.sweatshirtKoleksiyon ? '<button type="button" class="kp-hediye-serit__buton" data-kp-hediye-baska>Farklı bir sweatshirt seç</button>' : '';
+    var link = !baska && A.sweatshirtUrl ? ' <a href="' + kacis(A.sweatshirtUrl) + '">Sweatshirt\'lere bak</a>' : '';
+    return '<span class="kp-hediye-serit__ikon" aria-hidden="true">🎁</span><span class="kp-hediye-serit__metin">' + kacis(metin(A.metin.az, n)) + link + '</span>' +
+      (ayni || baska ? '<div class="kp-hediye-serit__dugmeler">' + ayni + baska + '</div>' : '');
   }
 
   function yerler() {
@@ -140,7 +148,7 @@
         s.setAttribute('role', 'status');
         h.parentNode.insertBefore(s, h);
       }
-      s.className = 'kp-hediye-serit' + (durum.uygulandi ? ' kp-hediye-serit--tamam' : '');
+      s.className = 'kp-hediye-serit' + (durum.uygulandi ? ' kp-hediye-serit--tamam' : '') + (html.indexOf('kp-hediye-serit__dugmeler') !== -1 ? ' kp-hediye-serit--dugmeli' : '');
       if (s.innerHTML !== html) s.innerHTML = html;
     });
   }
@@ -217,24 +225,7 @@
       if (pk) return patchSec(pk);
       if (t.closest('[data-kp-hediye-ekle]')) return kendiSetEkle();
     });
-    pencere.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        return pencereKapat();
-      }
-      if (e.key !== 'Tab') return;
-      var odak = Array.prototype.filter.call(pencere.querySelectorAll('button:not([disabled]):not([hidden]), a[href]'), function (x) { return x.offsetParent !== null; });
-      if (!odak.length) return;
-      var ilk = odak[0];
-      var son = odak[odak.length - 1];
-      if (e.shiftKey && (document.activeElement === ilk || !pencere.contains(document.activeElement))) {
-        e.preventDefault();
-        son.focus();
-      } else if (!e.shiftKey && document.activeElement === son) {
-        e.preventDefault();
-        ilk.focus();
-      }
-    });
+    odakTuzagi(pencere, pencereKapat);
     return pencere;
   }
 
@@ -393,12 +384,194 @@
     yakinda();
   }
 
+  /* ---------------- Aynısından 1 tane daha ---------------- */
+
+  // Sepetteki son sweatshirt satırı (kombin satırı hariç: kombinin adedi kilitli)
+  function aynisiSatiri() {
+    var k = null;
+    ((sonSepet && sonSepet.items) || []).forEach(function (x) {
+      if (sweatshirt[String(x.product_id)] && !(x.properties || {})._kombin) k = x;
+    });
+    var o = (k && k.properties) || {};
+    if (k && o._tasarim_id && o._tasarim_rol !== 'baz') return null;
+    return k;
+  }
+
+  // Tasarımlı sweatshirt'te grubun bütün satırları aynı oranda artar (kisisel-sepet.js adetDegistir ile aynı kural)
+  var aynisiCalisiyor = false;
+  function aynisindanEkle(dugme) {
+    var k = aynisiSatiri();
+    if (!k || aynisiCalisiyor) return;
+    aynisiCalisiyor = true;
+    if (dugme) dugme.disabled = true;
+    var o = k.properties || {};
+    var yeni = k.quantity + 1;
+    var guncelle = {};
+    guncelle[k.key] = yeni;
+    if (o._tasarim_id) {
+      sonSepet.items.forEach(function (p) {
+        var po = p.properties || {};
+        if (p.key === k.key || po._tasarim_id !== o._tasarim_id) return;
+        var birim = parseInt(po._adet_birim, 10) || Math.round(p.quantity / Math.max(1, k.quantity)) || 1;
+        guncelle[p.key] = birim * yeni;
+      });
+    }
+    fetch('/cart/update.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ updates: guncelle })
+    })
+      .then(function (r) {
+        return r.json().then(function (j) {
+          if (!r.ok || j.status) throw new Error(j && (j.description || j.message) || 'Sepet güncellenemedi.');
+          return j;
+        });
+      })
+      .then(function () {
+        try { document.dispatchEvent(new CustomEvent('kisisel:sepet-degisti')); } catch (e) { /* eski tarayıcı */ }
+        sepetYenile();
+      })
+      .catch(function (e) {
+        var serit = dugme && dugme.closest('[data-kp-hediye-serit]');
+        if (serit && !serit.querySelector('.kp-hediye-serit__hata')) {
+          var h = document.createElement('p');
+          h.className = 'kp-hediye-serit__hata';
+          h.setAttribute('role', 'alert');
+          h.textContent = e && e.message ? e.message : 'Sepet güncellenemedi, tekrar dener misin?';
+          serit.appendChild(h);
+        }
+        if (dugme) dugme.disabled = false;
+      })
+      .then(function () { aynisiCalisiyor = false; });
+  }
+
+  /* ---------------- Farklı bir sweatshirt seç ---------------- */
+
+  var swPencere = null;
+  var swOncekiOdak = null;
+  var swVeri = null;
+
+  function odakTuzagi(kok, kapat) {
+    kok.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        return kapat();
+      }
+      if (e.key !== 'Tab') return;
+      var odak = Array.prototype.filter.call(kok.querySelectorAll('button:not([disabled]):not([hidden]), a[href]'), function (x) { return x.offsetParent !== null; });
+      if (!odak.length) return;
+      var ilk = odak[0];
+      var son = odak[odak.length - 1];
+      if (e.shiftKey && (document.activeElement === ilk || !kok.contains(document.activeElement))) {
+        e.preventDefault();
+        son.focus();
+      } else if (!e.shiftKey && document.activeElement === son) {
+        e.preventDefault();
+        ilk.focus();
+      }
+    });
+  }
+
+  function swPencereKur() {
+    if (swPencere) return swPencere;
+    swPencere = document.createElement('div');
+    swPencere.className = 'kp-hediye-secim kp-sw-secim';
+    swPencere.hidden = true;
+    swPencere.innerHTML =
+      '<div class="kp-hediye-secim__karartma" data-kp-sw-kapat></div>' +
+      '<div class="kp-hediye-secim__kutu" role="dialog" aria-modal="true" aria-labelledby="kp-sw-baslik" tabindex="-1">' +
+      '<div class="kp-hediye-secim__ust"><div><h2 class="kp-hediye-secim__baslik" id="kp-sw-baslik" data-kp-sw-baslik></h2>' +
+      '<p class="kp-hediye-secim__alt">Hangi rengi seçersen seç, ' + ADET + ' sweatshirt\'e bir patch seti hediye.</p></div>' +
+      '<button type="button" class="kp-hediye-secim__kapat" aria-label="Kapat" data-kp-sw-kapat>×</button></div>' +
+      '<div class="kp-hediye-secim__icerik" data-kp-sw-icerik></div>' +
+      '<p class="kp-sw-not">Seçtiğin rengin sayfası tasarım aracı açık gelir. Bedenini orada seçersin; sepetindeki tasarım olduğu gibi kalır.</p>' +
+      '</div>';
+    document.body.appendChild(swPencere);
+    swPencere.addEventListener('click', function (e) {
+      if (e.target.closest('[data-kp-sw-kapat]')) swPencereKapat();
+    });
+    odakTuzagi(swPencere, swPencereKapat);
+    return swPencere;
+  }
+
+  function swVeriGetir() {
+    if (swVeri) return swVeri;
+    swVeri = urunleriGetir(A.sweatshirtKoleksiyon).then(function (urunler) {
+      return urunler.filter(function (p) {
+        return sweatshirt[String(p.id)] && (p.variants || []).some(function (v) { return v.available; });
+      }).map(function (p) {
+        var v = (p.variants || []).filter(function (x) { return x.available; })[0];
+        return {
+          id: String(p.id),
+          ad: p.title.replace(/\s+/g, ' ').trim(),
+          url: '/products/' + p.handle + '?kisisellestir=1',
+          fiyat: Math.round(Number(v.price) * 100),
+          eski: v.compare_at_price ? Math.round(Number(v.compare_at_price) * 100) : 0,
+          gorsel: p.images && p.images[0] ? p.images[0].src : ''
+        };
+      });
+    }).catch(function (e) {
+      swVeri = null;
+      throw e;
+    });
+    return swVeri;
+  }
+
+  function swPencereAc() {
+    swPencereKur();
+    swOncekiOdak = document.activeElement;
+    swPencere.querySelector('[data-kp-sw-baslik]').textContent = (durum.sweatshirt + 1) + '. sweatshirt\'ünü seç';
+    var icerik = swPencere.querySelector('[data-kp-sw-icerik]');
+    icerik.innerHTML = '<p class="kp-hediye-secim__durum">Yükleniyor…</p>';
+    swPencere.hidden = false;
+    document.documentElement.classList.add('kp-hediye-acik');
+    var kutu = swPencere.querySelector('.kp-hediye-secim__kutu');
+    try { kutu.focus({ preventScroll: true }); } catch (e) { kutu.focus(); }
+    var sepettekiler = {};
+    ((sonSepet && sonSepet.items) || []).forEach(function (x) { sepettekiler[String(x.product_id)] = true; });
+    swVeriGetir().then(function (liste) {
+      icerik.innerHTML = liste.length
+        ? '<ul class="kp-sw-liste">' + liste.map(function (u) {
+          return '<li><a class="kp-sw-satir" href="' + kacis(u.url) + '">' +
+            (u.gorsel ? '<img src="' + kacis(kucukGorsel(u.gorsel, 160)) + '" alt="" loading="lazy" width="56" height="56">' : '') +
+            '<span class="kp-sw-satir__metin"><span class="kp-sw-satir__ad">' + kacis(u.ad) +
+            (sepettekiler[u.id] ? '<span class="kp-sw-satir__etiket">Sepetinde var</span>' : '') + '</span>' +
+            '<span class="kp-sw-satir__fiyat">' + (u.eski > u.fiyat ? '<s>' + para(u.eski) + '</s>' : '') + para(u.fiyat) + '</span></span>' +
+            '<span class="kp-sw-satir__git" aria-hidden="true">Tasarla ›</span></a></li>';
+        }).join('') + '</ul>'
+        : '<p class="kp-hediye-secim__durum">Şu an stokta sweatshirt yok.</p>';
+    }).catch(function () {
+      icerik.innerHTML = '<p class="kp-hediye-secim__durum">Liste yüklenemedi. <a href="' + kacis(A.sweatshirtUrl || '/collections/' + A.sweatshirtKoleksiyon) + '">Sweatshirt\'lere bak</a></p>';
+    });
+  }
+  function swPencereKapat() {
+    if (!swPencere || swPencere.hidden) return;
+    swPencere.hidden = true;
+    document.documentElement.classList.remove('kp-hediye-acik');
+    if (swOncekiOdak && document.contains(swOncekiOdak)) {
+      try { swOncekiOdak.focus({ preventScroll: true }); } catch (e) { /* yoksay */ }
+    }
+  }
+
   /* ---------------- İzleme ---------------- */
 
   document.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('[data-kp-hediye-sec]')) {
+    if (!e.target.closest) return;
+    if (e.target.closest('[data-kp-hediye-sec]')) {
       e.preventDefault();
       pencereAc();
+      return;
+    }
+    var ayni = e.target.closest('[data-kp-hediye-ayni]');
+    if (ayni) {
+      e.preventDefault();
+      aynisindanEkle(ayni);
+      return;
+    }
+    if (e.target.closest('[data-kp-hediye-baska]')) {
+      e.preventDefault();
+      swPencereAc();
     }
   });
 
@@ -442,7 +615,7 @@
       var n = durum.sweatshirt + 1;
       var yazi = n >= ADET
         ? '🎁 Bu sweatshirt ile ' + ADET + ' sweatshirt oluyor: bir patch seti hediye! Sepette seçebilirsin.'
-        : '🎁 ' + ADET + ' sweatshirt alana bir patch seti hediye' + (durum.sweatshirt ? ' (sepetinde ' + durum.sweatshirt + ' sweatshirt var)' : '') + '.';
+        : '🎁 ' + ADET + ' sweatshirt al, bir patch seti hediye' + (durum.sweatshirt ? ' (sepetinde ' + durum.sweatshirt + ' sweatshirt var)' : '') + '.';
       return '<li class="kp-hediye-satir"><span class="kp-kampanya-satir"><span>' + kacis(yazi) + '</span></span></li>';
     }
   };

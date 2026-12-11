@@ -3371,9 +3371,10 @@
   }
 
   // Kampanya satırları hep aynı sırada: önce adet (patch) indirimleri, sonra yüzde (tutar eşikli) indirim
+  // Sepetteki indirim kodları (HANDE300 gibi) en üstte
   function kampanyaSirala(adlar) {
-    var yuzdeli = function (ad) { return /%\s*\d/.test(ad) ? 1 : 0; };
-    return adlar.slice().sort(function (a, b) { return yuzdeli(a) - yuzdeli(b); });
+    var sira = function (ad) { return kodMu(ad) ? 0 : /%\s*\d/.test(ad) ? 2 : 1; };
+    return adlar.slice().sort(function (a, b) { return sira(a) - sira(b); });
   }
 
   function masaustuMu() {
@@ -7822,6 +7823,58 @@
   // v2: sonuçlar tasarımın payını da taşır
   var SONUC_ANAHTARI = 'kp-kampanya-sonuclari-2';
   var sepetOnbellek = null; // { zaman, satirlar: [{ v, q, p, f, tasarim }] }
+  // Müşterinin sepetindeki indirim kodları (ör. influencer linkiyle gelen HANDE300): simülasyona aynen girer, satırda
+  // "KOD kodu eklendi" olarak görünür. kodBilgisi: anlık yerel hesap için kodun türü / tutarı ve alt tutar sınırı
+  // (sepetten ve simülasyon sonuçlarından öğrenilir; Shopify'ın sonucu her zaman son sözdür).
+  var sepetKodlari = [];
+  var kodBilgisi = {}; // BÜYÜK KOD -> { tip: 'fixed_amount' | 'percentage', tutar, oran, enAz, pasif }
+  function kodAnahtari(kod) {
+    return String(kod || '').trim().toUpperCase();
+  }
+  function kodMu(ad) {
+    var a = kodAnahtari(ad);
+    return !!a && sepetKodlari.some(function (k) { return kodAnahtari(k) === a; });
+  }
+  function sepetKodlariniOku(sepet) {
+    var kodlar = [];
+    (sepet.discount_codes || []).forEach(function (d) {
+      var c = d && String(d.code || '').trim();
+      if (c && !kodlar.some(function (x) { return kodAnahtari(x) === kodAnahtari(c); })) kodlar.push(c);
+    });
+    sepetKodlari = kodlar;
+    // Sepette uygulanan sipariş kodunun türü ve değeri (tutar ya da yüzde)
+    (sepet.cart_level_discount_applications || []).forEach(function (d) {
+      if (d.type !== 'discount_code' || d.target_selection !== 'all') return;
+      var b = kodBilgisi[kodAnahtari(d.title)] || (kodBilgisi[kodAnahtari(d.title)] = {});
+      var deger = parseFloat(d.value) || 0;
+      if (d.value_type === 'percentage') {
+        b.tip = 'percentage';
+        b.oran = deger / 100;
+      } else if (d.value_type === 'fixed_amount') {
+        b.tip = 'fixed_amount';
+        b.tutar = Math.round(deger * 100);
+      }
+    });
+  }
+  // Simülasyon sepetinden: kod uygulandı mı, hangi ara toplamda (alt tutar sınırı tahmini)
+  function kodlariSepettenOgren(cart) {
+    if (!cart || !sepetKodlari.length) return;
+    var ind = sepetIndirimleri(cart);
+    var ara = kurus(cart.cost && cart.cost.subtotalAmount);
+    sepetKodlari.forEach(function (kod) {
+      var b = kodBilgisi[kodAnahtari(kod)] || (kodBilgisi[kodAnahtari(kod)] = {});
+      var x = ind[kampanyaAdi(kod)] || 0;
+      if (x > 0) {
+        if (!b.tip) {
+          b.tip = 'fixed_amount';
+          b.tutar = x;
+        }
+        if (b.enAz == null || ara < b.enAz) b.enAz = ara;
+      } else if (b.pasif == null || ara > b.pasif) {
+        b.pasif = ara;
+      }
+    });
+  }
 
   try {
     kampanyaSonuclari = JSON.parse(sessionStorage.getItem(SONUC_ANAHTARI) || '{}') || {};
@@ -7856,6 +7909,7 @@
       .then(function (r) { return r.json(); })
       .then(function (sepet) {
         var satirlar = sepetSatirlari(sepet);
+        sepetKodlariniOku(sepet);
         sepetOnbellek = { zaman: Date.now(), satirlar: satirlar };
         return satirlar;
       });
@@ -7878,6 +7932,7 @@
     return n % 10 ? birler[n % 10] : onlar[(n % 100) / 10] || 'lü';
   }
   function kampanyaGosterimAdi(ad) {
+    if (kodMu(ad)) return kodAnahtari(ad) + ' kodu eklendi';
     var a = kampanyaAdi(ad);
     var m = a.match(/^(\d+)\s*['’]?\s*(?:li|lı|lu|lü)?\s*patch(?:e|i|lere|e)?\s+indirim(?:i)?$/i);
     if (m) return m[1] + "'" + sayiLiEki(m[1]) + ' patch indirimi';
@@ -7891,7 +7946,7 @@
       var x = kurus(d.discountedAmount);
       // Tutarsız tahsis (ör. kombin kodunun sepet düzeyindeki boş kaydı) sayılmaz
       if (!x) return;
-      var ad = kampanyaAdi(d.title) || 'İndirim';
+      var ad = kampanyaAdi(d.title || d.code) || 'İndirim';
       adlar[ad] = (adlar[ad] || 0) + x;
     };
     (sepet.discountAllocations || []).forEach(ekle);
@@ -7914,8 +7969,8 @@
 
   var SEPET_PARCASI =
     'fragment C on Cart { cost { subtotalAmount { amount } totalAmount { amount } } ' +
-    'discountAllocations { discountedAmount { amount } ... on CartAutomaticDiscountAllocation { title } } ' +
-    'lines(first: 100) { nodes { quantity merchandise { ... on ProductVariant { id } } discountAllocations { discountedAmount { amount } ... on CartAutomaticDiscountAllocation { title } } } } }';
+    'discountAllocations { discountedAmount { amount } ... on CartAutomaticDiscountAllocation { title } ... on CartCodeDiscountAllocation { code } } ' +
+    'lines(first: 100) { nodes { quantity merchandise { ... on ProductVariant { id } } discountAllocations { discountedAmount { amount } ... on CartAutomaticDiscountAllocation { title } ... on CartCodeDiscountAllocation { code } } } } }';
 
   function satirGirdisi(satirlar) {
     var birlesik = {};
@@ -7956,7 +8011,7 @@
       if (!v || !miktar[v] || !l.quantity || (atla && atla[v])) return;
       var oran = Math.min(1, miktar[v] / l.quantity);
       (l.discountAllocations || []).forEach(function (d) {
-        var ad = kampanyaAdi(d.title) || 'İndirim';
+        var ad = kampanyaAdi(d.title || d.code) || 'İndirim';
         var x = kurus(d.discountedAmount) * oran;
         pay[ad] = (pay[ad] || 0) + x;
         urunPayi += x;
@@ -7964,7 +8019,7 @@
     });
     var ara = kurus(cart.cost && cart.cost.subtotalAmount);
     (cart.discountAllocations || []).forEach(function (d) {
-      var ad = kampanyaAdi(d.title) || 'İndirim';
+      var ad = kampanyaAdi(d.title || d.code) || 'İndirim';
       if (ara > 0) pay[ad] = (pay[ad] || 0) + kurus(d.discountedAmount) * Math.max(0, tutar - urunPayi) / ara;
     });
     Object.keys(pay).forEach(function (ad) { pay[ad] = Math.round(pay[ad]); if (!pay[ad]) delete pay[ad]; });
@@ -8097,6 +8152,14 @@
     var a = secenek(true);
     var b = adet ? secenek(false) : a;
     var sec = toplamIndirim(b.aktif) > toplamIndirim(a.aktif) ? b : a;
+    sepetKodlari.forEach(function (kod) {
+      var bilgi = kodBilgisi[kodAnahtari(kod)];
+      if (!bilgi || !bilgi.tip) return;
+      if (bilgi.enAz != null && sec.alt < bilgi.enAz) return;
+      if (bilgi.pasif != null && sec.alt <= bilgi.pasif) return;
+      var x = bilgi.tip === 'percentage' ? Math.round((bilgi.oran || 0) * sec.alt) : Math.min(bilgi.tutar || 0, sec.alt);
+      if (x > 0) sec.aktif[kampanyaAdi(kod)] = x;
+    });
     // alt: Shopify'daki ara toplam (uygulanan ürün indirimi düşülmüş)
     return { aktif: sec.aktif, ara: ara, alt: sec.alt, n: n, adet: sec.adet, uygunTutar: uygunTutar };
   }
@@ -8141,7 +8204,8 @@
   }
 
   function sonucAnahtari(temel, tasarim, ekler) {
-    return JSON.stringify([satirGirdisi(temel), satirGirdisi(tasarim), (ekler || []).map(function (e) { return [e.ad, satirGirdisi(e.satirlar)]; })]);
+    return JSON.stringify([satirGirdisi(temel), satirGirdisi(tasarim), (ekler || []).map(function (e) { return [e.ad, satirGirdisi(e.satirlar)]; }),
+      sepetKodlari.map(kodAnahtari).sort()]);
   }
 
   // Anında sonuç: aynı sepet daha önce Shopify'a sorulduysa o (kesin), değilse öğrenilen kurallarla yerel hesap
@@ -8267,10 +8331,13 @@
       var tanim = '$a: [CartLineInput!]!, $b: [CartLineInput!]!';
       // Kombin: sepete yazılan kombin kodu simülasyonda da (gerçek sepetteki gibi: kod sipariş indirimleriyle birleşmez,
       // Shopify Tshirt indirimini ve patch indirimlerini birlikte uygular)
+      // Müşterinin sepetindeki kodlar (influencer kodu vb.) da: tasarımın fiyatı sepette göreceğiyle aynı olsun
+      var kodListesi = sepetKodlari.slice();
       var kod = m && m.kombin && m.kombin.kod;
-      var kodlar = kod ? ', discountCodes: $kodlar' : '';
-      if (kod) {
-        degiskenler.kodlar = [kod];
+      if (kod && !kodListesi.some(function (c) { return kodAnahtari(c) === kodAnahtari(kod); })) kodListesi.push(kod);
+      var kodlar = kodListesi.length ? ', discountCodes: $kodlar' : '';
+      if (kodListesi.length) {
+        degiskenler.kodlar = kodListesi;
         tanim += ', $kodlar: [String!]';
       }
       var govde = 'a: cartCreate(input: { lines: $a' + kodlar + ' }) { cart { ...C } userErrors { message } } b: cartCreate(input: { lines: $b' + kodlar + ' }) { cart { ...C } userErrors { message } }';
@@ -8287,6 +8354,8 @@
           if (!d || !d.a || !d.b || !d.a.cart || !d.b.cart) throw new Error('Simülasyon başarısız');
           var once = sepetIndirimleri(d.a.cart, atla);
           var sonra = sepetIndirimleri(d.b.cart, atla);
+          kodlariSepettenOgren(d.a.cart);
+          kodlariSepettenOgren(d.b.cart);
           var ekler = {};
           (ekSatirlar || []).forEach(function (e, i) {
             var c = d['e' + i] && d['e' + i].cart;
