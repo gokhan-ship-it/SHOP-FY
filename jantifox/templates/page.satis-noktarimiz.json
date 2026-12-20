@@ -36,13 +36,12 @@
           "type": "location",
           "settings": {
             "city": "İstanbul",
-            "district": "Sarıyer",
+            "district": "Beşiktaş",
             "name": "JantiFox Studio / Mağaza",
             "label": "JantiFox Studio",
-            "address": "Pınar Mah. İğde Sok. No:20/A\n34460 Sarıyer / İstanbul",
+            "address": "Ortaköy Mah. Ambarlıdere Yolu Sk. Lotus World No:6 İç Kapı No:5\n34347 Beşiktaş / İstanbul",
             "phone": "",
-            "map_url": "https://maps.app.goo.gl/8LyxftXnnT4pDY5KA",
-            "image": "shopify://shop_images/Screenshot_2025-09-17_at_10.37.58_PM.png",
+            "map_url": "https://www.google.com/maps/search/?api=1&query=Lotus+World%2C+Ambarl%C4%B1dere+Yolu+Sk.+No%3A6%2C+Ortak%C3%B6y%2C+Be%C5%9Fikta%C5%9F%2C+%C4%B0stanbul",
             "featured": true
           }
         },
@@ -131,6 +130,79 @@
             "map_url": "",
             "featured": false
           }
+        },
+        "group_vakkorama": {
+          "type": "group",
+          "settings": {
+            "label": "Vakkorama",
+            "title": "Vakkorama Mağazaları",
+            "description": "<p>JantiFox ürünlerini Vakkorama mağazalarında da bulabilirsiniz.</p>"
+          }
+        },
+        "location_vk_akmerkez": {
+          "type": "location",
+          "settings": {
+            "city": "İstanbul",
+            "district": "Beşiktaş",
+            "name": "Akmerkez",
+            "label": "Vakkorama",
+            "address": "Kültür Mah. Nispetiye Cad. Akmerkez No:56\n34340 Beşiktaş / İstanbul",
+            "phone": "",
+            "map_url": "https://www.google.com/maps/search/?api=1&query=Vakkorama+Akmerkez+%C4%B0stanbul",
+            "featured": false
+          }
+        },
+        "location_vk_zorlu": {
+          "type": "location",
+          "settings": {
+            "city": "İstanbul",
+            "district": "Beşiktaş",
+            "name": "Zorlu Center",
+            "label": "Vakkorama",
+            "address": "Levazım Mah. Koru Sok. Zorlu Center No:2\n34340 Beşiktaş / İstanbul",
+            "phone": "",
+            "map_url": "https://www.google.com/maps/search/?api=1&query=Vakkorama+Zorlu+Center+%C4%B0stanbul",
+            "featured": false
+          }
+        },
+        "location_vk_galataport": {
+          "type": "location",
+          "settings": {
+            "city": "İstanbul",
+            "district": "Beyoğlu",
+            "name": "Galataport",
+            "label": "Vakkorama",
+            "address": "Kılıçali Paşa Mah. Meclis-i Mebusan Cad. Galataport\n34433 Beyoğlu / İstanbul",
+            "phone": "",
+            "map_url": "https://www.google.com/maps/search/?api=1&query=Vakkorama+Galataport+%C4%B0stanbul",
+            "featured": false
+          }
+        },
+        "location_vk_armada": {
+          "type": "location",
+          "settings": {
+            "city": "Ankara",
+            "district": "Yenimahalle",
+            "name": "Armada AVM",
+            "label": "Vakkorama",
+            "address": "Beştepe Mah. Dumlupınar Blv. Armada AVM No:6\n06560 Yenimahalle / Ankara",
+            "phone": "",
+            "map_url": "https://www.google.com/maps/search/?api=1&query=Vakkorama+Armada+Ankara",
+            "featured": false
+          }
+        },
+        "location_vk_01burda": {
+          "type": "location",
+          "settings": {
+            "city": "Adana",
+            "district": "Seyhan",
+            "name": "01 Burda AVM",
+            "label": "Vakkorama",
+            "address": "Ahmet Remzi Yüreğir Mah. Turhan Cemal Beriker Blv. No:162\n01130 Seyhan / Adana",
+            "phone": "",
+            "map_url": "https://www.google.com/maps/search/?api=1&query=Vakkorama+01+Burda+Adana",
+            "featured": false
+          }
         }
       },
       "block_order": [
@@ -142,7 +214,13 @@
         "location_kb_akasya",
         "location_kb_akbati",
         "location_kb_istinye_izmir",
-        "location_kb_gordion"
+        "location_kb_gordion",
+        "group_vakkorama",
+        "location_vk_akmerkez",
+        "location_vk_zorlu",
+        "location_vk_galataport",
+        "location_vk_armada",
+        "location_vk_01burda"
       ],
       "settings": {
         "section_width": "container",
