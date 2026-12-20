@@ -1,0 +1,125 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "section_width": "container",
+        "show_default_heading": true,
+        "bg_color": "",
+        "text_color": "",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "breadcrumbs_VHQgP4": {
+      "type": "breadcrumbs",
+      "settings": {
+        "section_width": "container-fluid",
+        "alignment": "start",
+        "text_size": "text-size-small",
+        "bg_color": "",
+        "text_color": "",
+        "padding_top": 12,
+        "padding_bottom": 12
+      }
+    },
+    "image_with_text_HMjC49": {
+      "type": "image-with-text",
+      "blocks": {
+        "heading_dpLMzD": {
+          "type": "heading",
+          "settings": {
+            "heading": "İletişim",
+            "heading_size": "h2"
+          }
+        },
+        "text_VjicCF": {
+          "type": "text",
+          "settings": {
+            "text": "<h5><strong>JantiFox Studio/Mağaza</strong></h5><p><strong>Adres</strong><br/>Pınar Mah. İğde Sok. No:20/A <br/>Sarıyer / İstanbul <br/>Posta Kodu: 34460</p>",
+            "large_text": false
+          }
+        },
+        "separator_qKrhne": {
+          "type": "separator",
+          "settings": {
+            "show_border": true,
+            "space": 24
+          }
+        },
+        "text_6eDW6h": {
+          "type": "text",
+          "settings": {
+            "text": "<h5><strong>Sene 88 Tekstil Hazır Giyim <br/>Ticaret Anonim Şirketi</strong></h5><p><strong>Adres<br/></strong>Pınar Mah. İğde Sok. No:20/A <br/>Sarıyer / İstanbul <br/>Posta Kodu: 34460</p><p><strong>Telefon<br/></strong>0850 305 23 50</p><p><strong>Vergi Dairesi<br/></strong>Sarıyer</p>",
+            "large_text": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_dpLMzD",
+        "text_VjicCF",
+        "separator_qKrhne",
+        "text_6eDW6h"
+      ],
+      "settings": {
+        "hiz_lcp": true,
+        "section_width": "container",
+        "image": "shopify://shop_images/jantifox-contact.jpg",
+        "media_size": "square",
+        "show_image_2": false,
+        "position_image_2": "middle-right",
+        "media_size_2": "adapt",
+        "desktop_image_width": "50",
+        "use_video": false,
+        "video": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
+        "video_autoplay": true,
+        "video_controls": true,
+        "layout": "left",
+        "column_gap": "0",
+        "vertical_alignment": "center",
+        "content_alignment": "start",
+        "bg_color": "",
+        "text_color": "",
+        "bg_column": "#f7f7f8",
+        "padding_top": 40,
+        "padding_bottom": 0
+      }
+    },
+    "form": {
+      "type": "contact-form",
+      "settings": {
+        "subheading": "",
+        "heading": "İletişime Geçin",
+        "heading_size_section": "h2",
+        "description": "",
+        "layout": "vertical",
+        "content_width": "narrow",
+        "show_phone_number": true,
+        "button_type": "primary",
+        "bg_color": "",
+        "text_color": "",
+        "input_bg_color": "",
+        "input_text_color": "",
+        "input_border_color": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    }
+  },
+  "order": [
+    "main",
+    "breadcrumbs_VHQgP4",
+    "image_with_text_HMjC49",
+    "form"
+  ]
+}

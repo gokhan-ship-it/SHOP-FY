@@ -1,0 +1,232 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "section_width": "container-narrow",
+        "show_default_heading": true,
+        "bg_color": "",
+        "text_color": "",
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "satis_noktalari": {
+      "type": "satis-noktalari",
+      "blocks": {
+        "group_jf_studio": {
+          "type": "group",
+          "settings": {
+            "label": "JantiFox Studio",
+            "title": "JantiFox Studio",
+            "description": ""
+          }
+        },
+        "location_jf_studio": {
+          "type": "location",
+          "settings": {
+            "city": "İstanbul",
+            "district": "Sarıyer",
+            "name": "JantiFox Studio / Mağaza",
+            "label": "JantiFox Studio",
+            "address": "Pınar Mah. İğde Sok. No:20/A\n34460 Sarıyer / İstanbul",
+            "phone": "",
+            "map_url": "https://maps.app.goo.gl/8LyxftXnnT4pDY5KA",
+            "image": "shopify://shop_images/Screenshot_2025-09-17_at_10.37.58_PM.png",
+            "featured": true
+          }
+        },
+        "group_keyif_bebesi": {
+          "type": "group",
+          "settings": {
+            "label": "Keyif Bebesi",
+            "title": "Keyif Bebesi Mağazaları",
+            "description": "<p>JantiFox ürünlerini Keyif Bebesi mağazalarında da bulabilirsiniz.</p>"
+          }
+        },
+        "location_kb_acarkent": {
+          "type": "location",
+          "settings": {
+            "city": "İstanbul",
+            "district": "Beykoz",
+            "name": "Acarkent",
+            "label": "Keyif Bebesi",
+            "address": "Acarlar Mahallesi Acarkent Sitesi 9. Cadde Çarşı Binası C-3 No:5\n34800 Beykoz / İstanbul",
+            "phone": "0216 606 68 42",
+            "map_url": "",
+            "featured": false
+          }
+        },
+        "location_kb_kanyon": {
+          "type": "location",
+          "settings": {
+            "city": "İstanbul",
+            "district": "Şişli",
+            "name": "Kanyon",
+            "label": "Keyif Bebesi",
+            "address": "Büyükdere Cad, Levent Cd. No:185\n34394 Şişli / İstanbul",
+            "phone": "0212 993 01 26",
+            "map_url": "",
+            "featured": false
+          }
+        },
+        "location_kb_akasya": {
+          "type": "location",
+          "settings": {
+            "city": "İstanbul",
+            "district": "Üsküdar",
+            "name": "Akasya AVM",
+            "label": "Keyif Bebesi",
+            "address": "Acıbadem Mah. Çeçen Sokak Akasya AVM No:25, 1. Bodrum No: 93-94\n34660 Üsküdar / İstanbul",
+            "phone": "0216 606 68 01",
+            "map_url": "",
+            "featured": false
+          }
+        },
+        "location_kb_akbati": {
+          "type": "location",
+          "settings": {
+            "city": "İstanbul",
+            "district": "Esenyurt",
+            "name": "Akbatı AVM",
+            "label": "Keyif Bebesi",
+            "address": "Koza Mah. 1655 Sok. No:6 Esenkent Mevkii\n34538 Esenyurt / İstanbul",
+            "phone": "0212 993 02 95",
+            "map_url": "",
+            "featured": false
+          }
+        },
+        "location_kb_istinye_izmir": {
+          "type": "location",
+          "settings": {
+            "city": "İzmir",
+            "district": "Balçova",
+            "name": "İstinyePark İzmir",
+            "label": "Keyif Bebesi",
+            "address": "Bahçelerarası Mah. Şehit Binbaşı Ali Resmi Tufan Sok. No:3\n35330 Balçova / İzmir",
+            "phone": "0232 332 19 68",
+            "map_url": "",
+            "featured": false
+          }
+        },
+        "location_kb_gordion": {
+          "type": "location",
+          "settings": {
+            "city": "Ankara",
+            "district": "Çankaya",
+            "name": "Gordion AVM",
+            "label": "Keyif Bebesi",
+            "address": "Koru Mah. Ankaralılar Cd. Gordion AVM No: 2/A\n06810 Çankaya / Ankara",
+            "phone": "0312 911 76 95",
+            "map_url": "",
+            "featured": false
+          }
+        }
+      },
+      "block_order": [
+        "group_jf_studio",
+        "location_jf_studio",
+        "group_keyif_bebesi",
+        "location_kb_acarkent",
+        "location_kb_kanyon",
+        "location_kb_akasya",
+        "location_kb_akbati",
+        "location_kb_istinye_izmir",
+        "location_kb_gordion"
+      ],
+      "settings": {
+        "section_width": "container",
+        "heading": "Satış Noktalarımız",
+        "heading_tag": "h1",
+        "heading_size": "h1",
+        "description": "<p>JantiFox ürünlerini yakından görebileceğiniz mağaza ve satış noktalarımız.</p>",
+        "group_heading_size": "h3",
+        "show_filter": true,
+        "all_label": "Tümü",
+        "filter_aria_label": "Şehre göre filtrele",
+        "accent_color": "#bc202b",
+        "card_bg": "#fffbf7",
+        "image_ratio": "landscape",
+        "call_label": "Ara",
+        "directions_label": "Yol Tarifi",
+        "solid_button": "directions",
+        "bg_color": "",
+        "text_color": "",
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "image_with_text_ap7t7D": {
+      "type": "image-with-text",
+      "blocks": {
+        "heading_XqnQM9": {
+          "type": "heading",
+          "settings": {
+            "heading": "Less is More - Brands House",
+            "heading_size": "h2"
+          }
+        },
+        "text_QWMrq4": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Bağdat Cad, Caddebostan<br/>Caddebostan İskele Sk. No:16-18E<br/>Kadıköy/İstanbul<br/>34728</p>",
+            "large_text": false
+          }
+        },
+        "button_96f3WT": {
+          "type": "button",
+          "settings": {
+            "button_label": "Haritada Görüntüle",
+            "button_link": "https://www.google.com/maps/place/Less+is+More+-+Brands+House/@40.9658618,29.0647424,16.7z/data=!4m6!3m5!1s0x14cac7579ac222fd:0xf92692472d4a09a3!8m2!3d40.965535!4d29.0666118!16s%2Fg%2F11jgt9qd12?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+            "button_type": "primary",
+            "show_icon": true
+          }
+        }
+      },
+      "block_order": [
+        "heading_XqnQM9",
+        "text_QWMrq4",
+        "button_96f3WT"
+      ],
+      "disabled": true,
+      "name": "Image with text",
+      "settings": {
+        "section_width": "container",
+        "image": "shopify://shop_images/Screenshot_2025-12-19_at_2.01.28_AM.png",
+        "media_size": "adapt",
+        "show_image_2": false,
+        "position_image_2": "middle-right",
+        "media_size_2": "adapt",
+        "desktop_image_width": "50",
+        "use_video": false,
+        "video": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
+        "video_autoplay": true,
+        "video_controls": true,
+        "layout": "left",
+        "column_gap": "16",
+        "vertical_alignment": "center",
+        "content_alignment": "start",
+        "bg_color": "",
+        "text_color": "",
+        "bg_column": "",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "main",
+    "satis_noktalari",
+    "image_with_text_ap7t7D"
+  ]
+}
