@@ -151,5 +151,10 @@ blk['text_6eDW6h']['settings']['text'] = (
     '<p><strong>Telefon<br/></strong>0850 305 23 50</p>'
     '<p><strong>Vergi Dairesi<br/></strong>Beşiktaş</p>'
     '<p><strong>Vergi Kimlik No<br/></strong>7611167769</p>')
+# 20.12.2026: İletişim'de yalnız şirket bilgisi kalsın (Ayşegül Hanım'ın isteği). Studio/Mağaza bloğu ve onu
+# şirket bloğundan ayıran çizgi kapalı; silinmedi, editörde açılarak geri getirilebilir
+for k in ('text_VjicCF', 'separator_qKrhne'):
+    blk[k] = {'type': blk[k]['type'], 'disabled': True,
+              **{a: v for a, v in blk[k].items() if a not in ('type', 'disabled')}}
 yaz('page.contact.json', bas, j)
 print('tamam')

@@ -1,6 +1,6 @@
 {%- comment -%}
-  Sweatshirt kombini açık mı: tema ayarı (Sweatshirt kombini → Kombin açık) ve tarih aralığı (Başlangıç / Bitiş,
-  "YYYY-AA-GG SS:DD", mağaza saatiyle). Açıksa "1" yazar, değilse hiçbir şey. Ana sayfa bölümü, Kendin Tasarla kartı
+  Sweatshirt kombini açık mı: tema ayarı (Sweatshirt kombini → Kombin açık), tarih aralığı (Başlangıç / Bitiş,
+  "YYYY-AA-GG SS:DD", mağaza saatiyle) ve vitrin ürününün mağazada görünmesi. Açıksa "1" yazar, değilse hiçbir şey. Ana sayfa bölümü, Kendin Tasarla kartı
   ve vitrin sayfası aynı koşulu buradan okur. Ayar yalnızca kombin kopyasında var; başka temada hiçbir şey yazmaz.
 
   Kullanım: {% capture kombin_acik %}{% render 'kisisel-kombin-acik' %}{% endcapture %} … kombin_acik == '1'
@@ -16,6 +16,14 @@
     endif
     if kb_bit != blank and kb_simdi > kb_bit
       assign kb_acik = false
+    endif
+    # Vitrin ürünü mağazada görünmüyorsa (taslak, yayında değil, silinmiş) kombin kapalı. Taslak üründe all_products
+    # boş nesne döner ve .id kontrolü bunu yakalamaz; Kendin Tasarla'da Shopify'ın "Örnek ürün başlığı" kartı çıkıyordu
+    if kb_acik
+      assign kb_vitrin = all_products[settings.kombin_vitrin]
+      if kb_vitrin == empty or kb_vitrin.url == blank
+        assign kb_acik = false
+      endif
     endif
     if kb_acik
       echo '1'
