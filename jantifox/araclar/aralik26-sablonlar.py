@@ -59,9 +59,16 @@ ortak = {
     'button_type_2': 'primary',
 }
 
+# Aynı içerikte iki "Yaratıcılığın Durakları" bannerı vardı; fotoğrafları yanlarda olan 1. kaldı, 2. çıkarıldı.
+# (2. görseller Shopify Files'ta duruyor, temada kullanılmıyor.)
+if 'slide_SnAr02' in bloklar:
+    del bloklar['slide_SnAr02']
+    ss['block_order'].remove('slide_SnAr02')
+
 yeni = {
     'slide_GiftYb': {
-        'slide_link': 'shopify://collections/tum-urunler',
+        # Hediye Rehberi: çantalar → tişörtler → çok amaçlı mini çantalar → diğerleri; patch yok (manuel koleksiyon).
+        'slide_link': 'shopify://collections/hediye-rehberi',
         'video_background': True,
         'video_hosted': 'shopify://files/videos/jantifox-gift-guide-yilbasi26.mp4',
         'video_mobile': 'shopify://files/videos/jantifox-gift-guide-yilbasi26-mobil.mp4',
@@ -69,12 +76,6 @@ yeni = {
     'slide_SnAr01': {
         'image': 'shopify://shop_images/jantifox-satis-noktalari-aralik26-1.jpg',
         'mobile_image': 'shopify://shop_images/jantifox-satis-noktalari-aralik26-1-mobil.jpg',
-        'slide_link': 'shopify://pages/satis-noktalarimiz',
-        'video_background': False,
-    },
-    'slide_SnAr02': {
-        'image': 'shopify://shop_images/jantifox-satis-noktalari-aralik26-2.jpg',
-        'mobile_image': 'shopify://shop_images/jantifox-satis-noktalari-aralik26-2-mobil.jpg',
         'slide_link': 'shopify://pages/satis-noktalarimiz',
         'video_background': False,
     },

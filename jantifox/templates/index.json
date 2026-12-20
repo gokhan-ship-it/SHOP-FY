@@ -219,7 +219,7 @@
         "slide_GiftYb": {
           "type": "slide",
           "settings": {
-            "slide_link": "shopify://collections/tum-urunler",
+            "slide_link": "shopify://collections/hediye-rehberi",
             "video_background": true,
             "video_hosted": "shopify://files/videos/jantifox-gift-guide-yilbasi26.mp4",
             "video_mobile": "shopify://files/videos/jantifox-gift-guide-yilbasi26-mobil.mp4",
@@ -271,40 +271,11 @@
             "button_link_2": "",
             "button_type_2": "primary"
           }
-        },
-        "slide_SnAr02": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/jantifox-satis-noktalari-aralik26-2.jpg",
-            "mobile_image": "shopify://shop_images/jantifox-satis-noktalari-aralik26-2-mobil.jpg",
-            "slide_link": "shopify://pages/satis-noktalarimiz",
-            "video_background": false,
-            "content_width": 500,
-            "content_position": "middle-center",
-            "mobile_content_position": "middle-center",
-            "content_space": "gap-y-4",
-            "subheading": "",
-            "heading": "",
-            "heading_size": "hxl",
-            "content": "",
-            "description_size": "medium",
-            "color_text": "#000000",
-            "overlay_color": "#ffffff",
-            "overlay_opacity": 0,
-            "overlay_gradient": "linear-gradient(180deg, rgba(0, 0, 0, 0) 100%, rgba(0, 0, 0, 0.3) 100%)",
-            "button_text_1": "",
-            "button_link_1": "",
-            "button_type_1": "primary",
-            "button_text_2": "",
-            "button_link_2": "",
-            "button_type_2": "primary"
-          }
         }
       },
       "block_order": [
         "slide_GiftYb",
         "slide_SnAr01",
-        "slide_SnAr02",
         "slide_tzrAiQ",
         "slide_XLq3iT",
         "slide_6AUpwU",
