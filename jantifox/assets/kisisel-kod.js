@@ -3,7 +3,8 @@
  * - Sepet çekmecesinde (toplamların üstü) ve sepet sayfasında "İndirim kodu" kutusu. Kod sepete /cart/update.js ile
  *   yazılır; Shopify ödemede de aynı kodu uygular. Sepetteki kodlar kutunun altında: uygulandıysa "✓ KOD kodu eklendi",
  *   uygulanmıyorsa (yanlış kod ya da alt tutar / ürün koşulu) "KOD: sepetine şu an uygulanmıyor"; ikisinde de Kaldır.
- * - Vurgulanan kod (tema ayarı, ör. influencer kodu HANDE300) sepetteyse: yeşil şerit (oturumda kapatılabilir;
+ * - Vurgulanan kodlardan biri (tema ayarı, virgülle birden çok: ör. influencer kodları "HANDE300, AYSECAN300") sepetteyse:
+ *   o kodun adıyla yeşil şerit (oturumda kapatılabilir;
  *   koleksiyon sayfasında başlığın altında, diğer sayfalarda en üstte), koleksiyon sayfalarında başlığın altında ana ürün
  *   butonları (tema ayarındaki menü) ve seçilen koleksiyonun ürün kartlarında "KOD ile −tutar". Influencer linki
  *   (jantifox.com/discount/KOD) kodu sepete sepet boşken bile yazar.
@@ -16,7 +17,8 @@
   if (!ayarEl) return;
   var A;
   try { A = JSON.parse(ayarEl.textContent); } catch (e) { return; }
-  var VURGU = String(A.vurgu || '').trim();
+  // Birden çok influencer kodu virgülle (ya da boşlukla) ayrılır; şerit ve kartlar sepetteki kodun adını yazar
+  var VURGULAR = String(A.vurgu || '').split(/[\s,;]+/).map(buyuk).filter(Boolean);
   var TUTAR = String(A.tutar || '').trim();
   var kartlar = {};
   (A.kartlar || []).forEach(function (h) { kartlar[String(h)] = true; });
@@ -47,8 +49,16 @@
   function kodlar() {
     return (sepet && sepet.discount_codes) || [];
   }
+  // Sepetteki ilk vurgulu kod (büyük harfle) ya da ''
+  function aktifVurgu() {
+    var k = kodlar();
+    for (var i = 0; i < k.length; i++) {
+      if (VURGULAR.indexOf(buyuk(k[i].code)) !== -1) return buyuk(k[i].code);
+    }
+    return '';
+  }
   function vurguVar() {
-    return !!VURGU && kodlar().some(function (c) { return buyuk(c.code) === buyuk(VURGU); });
+    return !!aktifVurgu();
   }
   // Bizim ve hediye uyarısının (kisisel-hediye) düğümleri: bunlar değişince sepet yeniden okunmaz. İki betik birbirinin
   // yazdığını "sepet değişti" sanırsa sonsuz cart.js döngüsü kurulur
@@ -279,8 +289,8 @@
     }
     if (e.target.closest('[data-kp-kod-serit-kapat]')) {
       e.preventDefault();
-      try { sessionStorage.setItem(SERIT_ANAHTARI, buyuk(VURGU)); } catch (x) { /* depolama kapalı */ }
-      seritKapali = true;
+      kapaliKod = aktifVurgu();
+      try { sessionStorage.setItem(SERIT_ANAHTARI, kapaliKod); } catch (x) { /* depolama kapalı */ }
       seritCiz();
     }
   });
@@ -293,8 +303,9 @@
 
   /* ---------------- Linkle gelen kod: şerit ve kartlar ---------------- */
 
-  var seritKapali = false;
-  try { seritKapali = sessionStorage.getItem(SERIT_ANAHTARI) === buyuk(VURGU); } catch (e) { /* depolama kapalı */ }
+  // Kapatılan şeridin kodu: aynı kod sepetteyken şerit oturum boyunca gelmez, başka bir vurgulu koda geçilirse gelir
+  var kapaliKod = '';
+  try { kapaliKod = sessionStorage.getItem(SERIT_ANAHTARI) || ''; } catch (e) { /* depolama kapalı */ }
 
   // Koleksiyon sayfası: şerit ve butonlar başlığın altında (sayfanın en üstünde değil); başka sayfada şerit en üstte
   function koleksiyonBasligi() {
@@ -342,21 +353,22 @@
   }
 
   function seritCiz() {
-    var goster = vurguVar() && !seritKapali && !sepetSayfasi();
+    var kod = aktifVurgu();
+    var goster = !!kod && kod !== kapaliKod && !sepetSayfasi();
     var mevcut = document.querySelector('[data-kp-kod-serit]');
-    if (!goster) {
-      if (mevcut) mevcut.remove();
-      return;
+    if (mevcut && (!goster || mevcut.getAttribute('data-kp-kod-serit') !== kod)) {
+      mevcut.remove();
+      mevcut = null;
     }
-    if (mevcut) return;
+    if (!goster || mevcut) return;
     var baslik = koleksiyonBasligi();
     var ana = document.getElementById('MainContent') || document.querySelector('main');
     if (!baslik && !ana) return;
     var s = document.createElement('div');
     s.className = 'kp-kod-serit';
-    s.setAttribute('data-kp-kod-serit', '');
+    s.setAttribute('data-kp-kod-serit', kod);
     s.setAttribute('role', 'status');
-    s.innerHTML = ETIKET + '<p class="kp-kod-serit__metin"><strong>' + kacis(buyuk(VURGU)) + ' kodu eklendi.</strong><br>' +
+    s.innerHTML = ETIKET + '<p class="kp-kod-serit__metin"><strong>' + kacis(kod) + ' kodu eklendi.</strong><br>' +
       (TUTAR ? 'Siparişinden ' + kacis(TUTAR) + ' düşülecek.' : 'İndirimin sepette düşülecek.') + '</p>' +
       '<button type="button" class="kp-kod-serit__kapat" data-kp-kod-serit-kapat aria-label="Kapat">×</button>';
     if (baslik) {
@@ -374,8 +386,9 @@
   }
 
   function kartlariCiz() {
-    var aktif = vurguVar();
-    var metin = buyuk(VURGU) + (TUTAR ? ' ile −' + TUTAR : ' kodun geçerli');
+    var kod = aktifVurgu();
+    var aktif = !!kod;
+    var metin = kod + (TUTAR ? ' ile −' + TUTAR : ' kodun geçerli');
     Array.prototype.forEach.call(document.querySelectorAll('.card-wrapper'), function (w) {
       var var_ = w.querySelector('[data-kp-kod-kart]');
       var a = w.querySelector('a.product-link[href]');
@@ -384,7 +397,8 @@
         if (var_) var_.remove();
         return;
       }
-      if (var_) return;
+      if (var_ && var_.textContent === metin) return;
+      if (var_) var_.remove();
       var fiyat = w.querySelector('.card-information .price') || w.querySelector('.price');
       if (!fiyat) return;
       var p = document.createElement('p');
@@ -419,7 +433,7 @@
       sepetGozcu.observe(h, { childList: true, subtree: true });
     });
     // Sonradan gelen ürün kartları (filtre, sayfalama, öneriler): yalnızca kod etkinken
-    if (VURGU && Object.keys(kartlar).length && document.body) {
+    if (VURGULAR.length && Object.keys(kartlar).length && document.body) {
       new MutationObserver(function (kayitlar) {
         if (!vurguVar() || kartBekleyen) return;
         var yeniKart = kayitlar.some(function (k) {

@@ -1862,15 +1862,15 @@
       {
         "type": "text",
         "id": "kod_vurgu",
-        "label": "Linkle gelene gösterilen kod",
-        "info": "Bu kod müşterinin sepetindeyse sayfanın üstünde yeşil şerit ve seçilen koleksiyonun kartlarında indirim yazısı çıkar. Boşsa gösterilmez.",
-        "default": "HANDE300"
+        "label": "Linkle gelene gösterilen kodlar",
+        "info": "Birden çok kodu virgülle ayır (ör. HANDE300, AYSECAN300). Bunlardan biri müşterinin sepetindeyse o kodun adıyla sayfanın üstünde yeşil şerit ve seçilen koleksiyonun kartlarında indirim yazısı çıkar. Boşsa gösterilmez.",
+        "default": "HANDE300, AYSECAN300"
       },
       {
         "type": "text",
         "id": "kod_vurgu_tutar",
         "label": "Kodun indirimi",
-        "info": "Şeritte ve kartlarda yazar, ör. 300 TL.",
+        "info": "Şeritte ve kartlarda yazar, ör. 300 TL. Tüm kodlar için aynı.",
         "default": "300 TL"
       },
       {
