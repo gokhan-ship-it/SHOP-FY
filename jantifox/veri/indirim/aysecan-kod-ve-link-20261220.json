@@ -1,0 +1,27 @@
+{
+  "tarih": "2026-12-20",
+  "istek": "Ayşecan Tatari için Hande'nin birebir aynısı: AYSECAN300, her şeyde 300 TL indirim, aynı link hikayesi",
+  "indirim": {
+    "id": "gid://shopify/DiscountCodeNode/1792555614494",
+    "kod": "AYSECAN300",
+    "kaynak": "HANDE300 (DiscountCodeNode/1790500700446) ayarlarının kopyası",
+    "ozet": "₺300.00 off entire order • Minimum purchase of ₺1,750.00",
+    "baslangic": "2026-12-20T11:32:30Z",
+    "bitis": null,
+    "kullanim_siniri": null,
+    "musteri_basina_bir": false,
+    "kimler": "herkes",
+    "birlesme": { "siparis": true, "urun": true, "kargo": false }
+  },
+  "kisa_link": {
+    "id": "gid://shopify/UrlRedirect/578349105438",
+    "path": "/aysecan",
+    "target": "/discount/AYSECAN300?redirect=/collections/tum-urunler-sweatshirt-haric-copy?utm_source=aysecan%26utm_medium=influencer%26utm_campaign=aysecan300",
+    "etiketler": { "utm_source": "aysecan", "utm_medium": "influencer", "utm_campaign": "aysecan300" }
+  },
+  "rapor_sorgulari": {
+    "ziyaret": "FROM sessions SHOW sessions, online_store_visitors, sessions_with_cart_additions, sessions_that_reached_checkout, sessions_that_completed_checkout WHERE utm_source = 'aysecan' SINCE 2026-12-20",
+    "siparis": "FROM sales SHOW orders, total_sales WHERE discount_code = 'AYSECAN300' GROUP BY order_name SINCE 2026-12-20"
+  },
+  "geri_almak": "İndirim: admin > İndirimler > AYSECAN300 > devre dışı bırak. Link: Online Mağaza > Navigasyon > URL yönlendirmeleri > /aysecan sil (urlRedirectDelete)."
+}
